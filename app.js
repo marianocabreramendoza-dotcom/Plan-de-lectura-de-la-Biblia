@@ -296,9 +296,12 @@ if (typeof document !== 'undefined') (function () {
   const tituloDia = d => `${cap1(etiquetaDia(d))} · ${d.semana.nombre}`;
 
   /* ---------- plantilla común ---------- */
+  const COLOR = { adviento: 'morado', navidad: 'dorado', septuagesima: 'morado', cuaresma: 'morado', pascua: 'dorado', pentecostes: 'rojo', ordinario: 'verde' };
+  let litActual = 'ordinario';
   const main = $('#contenido');
-  function pintar(titulo, nodos) {
-    document.title = titulo ? `${titulo} · Biblia en un año` : 'Biblia en un año';
+  function pintar(titulo, nodos, lit) {
+    litActual = lit || litActual;
+    document.title = titulo ? `${titulo} · Ad Fontes` : 'Biblia en un año · Ad Fontes';
     main.replaceChildren(...nodos);
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
@@ -313,9 +316,10 @@ if (typeof document !== 'undefined') (function () {
     const ul = $('#lista-tiempos');
     ul.replaceChildren(...S.tiempos.map(t => {
       const c = contar(diasDe(t));
-      return h('li', {}, h('a', { href: `#/tiempo/${t.id}` }, h('span', {}, t.nombre), h('small', {}, `${c.pct} %`), barra(c.pct)));
+      return h('li', {}, h('a', { href: `#/tiempo/${t.id}` }, h('span', {}, h('span', { class: 'punto ' + COLOR[t.id] }), t.nombre), h('small', {}, `${c.pct} %`), barra(c.pct)));
     }));
     document.documentElement.dataset.tema = P.tema;
+    document.documentElement.dataset.lit = litActual;
     document.documentElement.style.setProperty('--fs', FUENTES[P.fs] + 'px');
     $('#btn-tema').setAttribute('aria-pressed', temaEfectivo() === 'dark');
     $('#chk-solo').checked = !!P.solo;
@@ -325,20 +329,25 @@ if (typeof document !== 'undefined') (function () {
   /* ---------- vistas ---------- */
   function vistaInicio() {
     const hoy = Calendario.localizar(hoyDn(), S.ctx);
-    const nodos = [h('h1', { class: 'titulo' }, 'Biblia en un año'),
-      h('p', { class: 'lead' }, 'Guía de lectura diaria siguiendo el año litúrgico: del primer domingo de Adviento al final del Tiempo Ordinario.')];
+    const tHoy = hoy.id && S.dias[hoy.id] ? S.dias[hoy.id].tiempo : null;
+    const nodos = [h('header', { class: 'portada' },
+      h('span', { class: 'logo', role: 'img', 'aria-label': 'Logo de Ad Fontes' }),
+      h('h1', { class: 'titulo' }, 'Biblia en un año'),
+      h('p', { class: 'movimiento' }, 'Movimiento Ad Fontes'),
+      h('p', { class: 'lead' }, 'Guía de lectura diaria siguiendo el año litúrgico: del primer domingo de Adviento al final del Tiempo Ordinario.'),
+      tHoy ? h('p', { class: 'tiempo-actual' }, h('span', { class: 'punto' }), `Estamos en ${tHoy.nombre} · color litúrgico: ${COLOR[tHoy.id]}`) : null)];
     const acc = h('div', { class: 'acciones' });
     if (hoy.id) acc.append(h('a', { class: 'btn primario', href: '#/hoy' }, 'Leer hoy', h('small', {}, resumenDia(S.dias[hoy.id]))));
     if (P.ultimo && S.dias[P.ultimo]) acc.append(h('a', { class: 'btn', href: `#/dia/${P.ultimo}` }, 'Continuar donde lo dejé', h('small', {}, tituloDia(S.dias[P.ultimo]))));
     nodos.push(acc, h('h2', { class: 'sub' }, 'Tiempos litúrgicos'), listaTiempos());
-    pintar('', nodos);
+    pintar('', nodos, tHoy ? tHoy.id : 'ordinario');
   }
 
   function listaTiempos() {
     return h('ol', { class: 'lista tiempos' }, S.tiempos.map(t => {
       const c = contar(diasDe(t));
       return h('li', {}, h('a', { href: `#/tiempo/${t.id}` },
-        h('span', { class: 'nom' }, t.nombre), h('span', { class: 'meta' }, `${t.semanas.length} ${t.semanas.length === 1 ? 'semana' : 'semanas'} · ${c.c}/${c.t} días`), barra(c.pct)));
+        h('span', { class: 'nom' }, h('span', { class: 'punto ' + COLOR[t.id] }), t.nombre), h('span', { class: 'meta' }, `${t.semanas.length} ${t.semanas.length === 1 ? 'semana' : 'semanas'} · ${c.c}/${c.t} días`), barra(c.pct)));
     }));
   }
 
@@ -353,7 +362,7 @@ if (typeof document !== 'undefined') (function () {
         return h('li', {}, h('a', { href: `#/semana/${t.id}/${w.n}` },
           h('span', { class: 'nom' }, w.nombre), h('span', { class: 'meta' }, `${c.c}/${c.t} días`), barra(c.pct)));
       }))
-    ]);
+    ], t.id);
   }
 
   function vistaSemana(tid, n) {
@@ -369,7 +378,7 @@ if (typeof document !== 'undefined') (function () {
           h('span', { class: 'nom' }, cap1(etiquetaDia(d)), f != null ? h('small', {}, ' · ' + fmtCorto.format(Calendario.aFecha(f))) : null),
           h('span', { class: 'meta' }, resumenDia(d) || 'Sin lectura (nota)')));
       }))
-    ]);
+    ], t.id);
   }
 
   function migas(partes) {
@@ -391,6 +400,7 @@ if (typeof document !== 'undefined') (function () {
       : 'Esta fecha queda fuera de las lecturas del plan (el documento termina antes de Adviento).';
     let sig = null;
     for (let k = 1; k < 120 && !sig; k++) { const q = Calendario.localizar(dnum + k, S.ctx); if (q.id && S.dias[q.id]) sig = { id: q.id, n: dnum + k }; }
+    litActual = r.motivo === 'navidad' ? 'navidad' : litActual;
     pintar('Sin lectura', [
       h('h1', { class: 'titulo' }, cap1(fmtLargo.format(Calendario.aFecha(dnum)))),
       h('p', { class: 'lead' }, 'Hoy no hay lectura asignada.'), h('p', {}, msg),
@@ -414,7 +424,7 @@ if (typeof document !== 'undefined') (function () {
       h('p', { class: 'sup' }, `${d.semana.nombre}${f != null ? ' · ' + cap1(etiquetaDia(d)) : ''}`));
     const cuerpo = h('div', { class: 'cuerpo' });
     const marca = h('div', { class: 'pie-dia' });
-    pintar(tituloDia(d), [cabecera, cuerpo, marca, navDias(ant, sig)]);
+    pintar(tituloDia(d), [cabecera, cuerpo, marca, navDias(ant, sig)], d.tiempo.id);
     P.ultimo = id; guardar();
 
     d.grupos.forEach((g, gi) => cuerpo.append(grupoNodo(d, g, gi)));

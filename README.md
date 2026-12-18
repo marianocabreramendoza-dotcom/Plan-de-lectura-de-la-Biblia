@@ -1,4 +1,4 @@
-# Biblia en un año — guía de lectura según el año litúrgico
+# Biblia en un año — Movimiento Ad Fontes
 
 Sitio estático (HTML + CSS + JS, sin dependencias ni backend) listo para GitHub Pages.
 Basado en el «Plan de Lectura Integral de la Biblia en un Año» (Comunidades Sacerdotales de San Juan).

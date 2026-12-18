@@ -4,11 +4,18 @@
   --medida: 36rem;                       /* ≈ 62–68 caracteres por línea */
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Source Serif Pro", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --bg: #f7f4ec; --bg2: #efebe0; --fg: #1f1d1a; --mute: #6b665c; --linea: #ddd7c7; --acento: #7a2e2e; --acento-fg: #fffaf0;
+  --bg: #f7f4ec; --bg2: #efebe0; --fg: #1f1d1a; --mute: #6b665c; --linea: #ddd7c7; --acento-fg: #fffaf0;
+  /* colores litúrgicos (sobre papel claro) */
+  --c-morado: #5e3a80; --c-dorado: #8a6a12; --c-verde: #3e6b3a; --c-rojo: #a02626; --acento: var(--c-verde);
   --ok: #4d6b4a; color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root[data-tema="auto"] { --bg: #1b1b1d; --bg2: #232326; --fg: #d9d5cb; --mute: #99948a; --linea: #35353a; --acento: #c9a27e; --acento-fg: #1b1b1d; --ok: #8fb08a; color-scheme: dark; } }
-:root[data-tema="dark"] { --bg: #1b1b1d; --bg2: #232326; --fg: #d9d5cb; --mute: #99948a; --linea: #35353a; --acento: #c9a27e; --acento-fg: #1b1b1d; --ok: #8fb08a; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root[data-tema="auto"] { --bg: #1b1b1d; --bg2: #232326; --fg: #d9d5cb; --mute: #99948a; --linea: #35353a; --acento-fg: #1b1b1d; --ok: #8fb08a; --c-morado: #b99bda; --c-dorado: #dcc072; --c-verde: #8fc088; --c-rojo: #e48b82; color-scheme: dark; } }
+:root[data-tema="dark"] { --bg: #1b1b1d; --bg2: #232326; --fg: #d9d5cb; --mute: #99948a; --linea: #35353a; --acento-fg: #1b1b1d; --ok: #8fb08a; --c-morado: #b99bda; --c-dorado: #dcc072; --c-verde: #8fc088; --c-rojo: #e48b82; color-scheme: dark; }
+/* color del tiempo litúrgico: Adviento, Septuagésima y Cuaresma morado; Navidad y Pascua blanco (dorado); Pentecostés rojo; Ordinario verde */
+:root[data-lit="adviento"], :root[data-lit="septuagesima"], :root[data-lit="cuaresma"] { --acento: var(--c-morado); }
+:root[data-lit="navidad"], :root[data-lit="pascua"] { --acento: var(--c-dorado); }
+:root[data-lit="pentecostes"] { --acento: var(--c-rojo); }
+:root[data-lit="ordinario"] { --acento: var(--c-verde); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: var(--fs); -webkit-text-size-adjust: 100%; }
@@ -107,3 +114,17 @@ code { font-size: .85em; background: var(--bg2); padding: 0 .25em; border-radius
 @media (min-width: 720px) { .acciones { grid-template-columns: 1fr 1fr; } main { padding-top: 2.6rem; } .titulo { font-size: 2rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .barra-sup, .menu, .velo, .nav-dias, .pie-dia, .check { display: none !important; } body { background: #fff; color: #000; } }
+
+/* logo Ad Fontes: silueta teñida con el color del tiempo litúrgico */
+.logo { display: inline-block; aspect-ratio: 1; background-color: var(--acento); -webkit-mask: url(assets/logo.png) center / contain no-repeat; mask: url(assets/logo.png) center / contain no-repeat; transition: background-color .3s; }
+.marca { display: inline-flex; align-items: center; gap: .55rem; }
+.marca .logo { width: 1.9rem; }
+.portada { text-align: center; padding: .6rem 0 .4rem; }
+.portada .logo { width: min(11rem, 52vw); }
+.portada .titulo { margin-top: .6rem; }
+.portada .movimiento { margin: 0; font-variant: small-caps; letter-spacing: .14em; color: var(--acento); font-size: 1.05rem; }
+.portada .lead { max-width: 28rem; margin: .8rem auto 0; }
+.tiempo-actual { display: inline-flex; align-items: center; gap: .5rem; margin: 1rem 0 0; font: .8rem var(--sans); color: var(--mute); }
+.punto { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--acento); flex: none; }
+.punto.morado { background: var(--c-morado); } .punto.dorado { background: var(--c-dorado); } .punto.verde { background: var(--c-verde); } .punto.rojo { background: var(--c-rojo); }
+.lista .nom, .menu-lista a > span:first-child { display: inline-flex; align-items: center; gap: .55rem; }
