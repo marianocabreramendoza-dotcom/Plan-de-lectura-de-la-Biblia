@@ -1,0 +1,68 @@
+[
+ {
+  "libro": "is",
+  "antes": "24:1-16a",
+  "despues": "24:13-16a",
+  "motivo": "Errata del PDF: decía \"1 – 16a\"; la continuidad (24:7-12 → 24:16b-23) indica 13-16a."
+ },
+ {
+  "libro": "gn",
+  "antes": "37:1-25a",
+  "despues": "37:12-25a",
+  "motivo": "Errata del PDF: decía \"1 – 25a\"; continúa 37:2b-11."
+ },
+ {
+  "libro": "jer",
+  "antes": "3:20-4:13",
+  "despues": "3:19-4:13",
+  "motivo": "Errata probable del PDF: decía \"20\"; la lectura anterior termina en 3:18."
+ },
+ {
+  "libro": "jer",
+  "antes": "46:1 + 46:2-12",
+  "despues": "46:1-12",
+  "motivo": "46:1 no tiene título propio en el PDF; se une a 46:2-12."
+ },
+ {
+  "libro": "jer",
+  "antes": "43:1-3 + 42:19-22 + 43:4-7",
+  "despues": "43:1-3;42:19-22;43:4-7",
+  "motivo": "Jr 42-43: el PDF numera 42a/43a/42b/43b; se agrupan en una sola lectura en el orden impreso."
+ },
+ {
+  "libro": "lv",
+  "antes": "8:20-36",
+  "despues": "8:30-36",
+  "motivo": "Errata del PDF: decía \"20 – 36\"; la lectura anterior llega a 8:29."
+ },
+ {
+  "libro": "nm",
+  "antes": "26:19-51",
+  "despues": "25:19-26:51",
+  "motivo": "Errata del PDF: el capítulo está desplazado; la lectura anterior termina en 25:18."
+ },
+ {
+  "libro": "gal",
+  "antes": "0:19-1:17",
+  "despues": "1:10-17",
+  "motivo": "Errata del PDF: decía \"19 – 17\"; sigue a 1:6-9."
+ },
+ {
+  "libro": "2cro",
+  "antes": "19:31-20:1",
+  "despues": "20:31-21:1",
+  "motivo": "Errata del PDF: decía \"31 – 1\" (20:31–21:1)."
+ },
+ {
+  "libro": "job",
+  "antes": "33:6-33",
+  "despues": "32:6-33:33",
+  "motivo": "Errata del PDF: decía \"33: 6 – 33\"; el discurso empieza en 32:6."
+ },
+ {
+  "libro": "job",
+  "antes": "41:25-26",
+  "despues": "40:25-41:26",
+  "motivo": "El PDF imprime \"41: 25 – 26\"; sigue a 40:24."
+ }
+]

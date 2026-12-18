@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblia en un año</title>
+  <meta name="description" content="Guía de lectura diaria de la Biblia en un año, siguiendo el año litúrgico católico.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%237a2e2e%27/%3E%3Cpath d=%27M14 6h4v6h6v4h-6v10h-4V16H8v-4h6z%27 fill=%27%23f7f4ec%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Aplica el tema guardado antes de pintar para evitar el parpadeo */
+    try { var p = JSON.parse(localStorage.getItem('bpa:v1') || '{}'); if (p.tema) document.documentElement.dataset.tema = p.tema; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra-sup">
+    <div class="barra-sup-in">
+      <button id="btn-menu" class="icono" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menú">☰</button>
+      <a class="marca" href="#/">Biblia en un año</a>
+      <a class="hoy" href="#/hoy">Hoy</a>
+      <button id="btn-tema" class="icono" type="button" aria-pressed="false" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    </div>
+    <div id="prog-global" class="prog-global" role="progressbar" aria-label="Progreso total" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  </header>
+
+  <div id="velo" class="velo"></div>
+  <nav id="menu" class="menu" aria-label="Menú principal" hidden>
+    <div class="menu-cab">
+      <strong>Tiempos litúrgicos</strong>
+      <button id="cerrar-menu" class="icono" type="button" aria-label="Cerrar menú">✕</button>
+    </div>
+    <p id="prog-texto" class="prog-texto"></p>
+    <ul id="lista-tiempos" class="menu-lista"></ul>
+
+    <form id="ir-fecha" class="menu-bloque">
+      <label for="campo-fecha">Ir a una fecha</label>
+      <div class="fila"><input id="campo-fecha" type="date"><button class="btn" type="submit">Ir</button></div>
+    </form>
+
+    <div class="menu-bloque">
+      <span class="etiqueta">Tamaño del texto</span>
+      <div class="fila"><button id="fs-menos" class="btn" type="button" aria-label="Reducir texto">A−</button><button id="fs-mas" class="btn" type="button" aria-label="Aumentar texto">A+</button></div>
+      <label class="check"><input id="chk-solo" type="checkbox"><span>Mostrar solo las referencias (sin texto)</span></label>
+    </div>
+
+    <div class="menu-bloque">
+      <span class="etiqueta">Tu progreso</span>
+      <div class="fila">
+        <button id="btn-exportar" class="btn" type="button">Exportar</button>
+        <label class="btn" for="archivo-importar">Importar</label>
+        <input id="archivo-importar" type="file" accept="application/json" hidden>
+      </div>
+      <button id="btn-borrar" class="enlace peligro" type="button">Borrar progreso</button>
+      <p id="estado-import" class="peq" role="status"></p>
+      <p class="peq">El progreso se guarda solo en este navegador. Exporta una copia si cambias de dispositivo.</p>
+    </div>
+  </nav>
+
+  <main id="contenido" tabindex="-1">
+    <p class="cargando">Cargando…</p>
+    <noscript><p>Este sitio necesita JavaScript para mostrar el plan de lectura.</p></noscript>
+  </main>
+
+  <footer class="pie">
+    <p>Plan de lectura: «Plan de Lectura Integral de la Biblia en un Año», Comunidades Sacerdotales de San Juan.
+       Texto bíblico: <a href="https://www.vatican.va/archive/ESL0506/_INDEX.HTM" target="_blank" rel="noopener">El libro del Pueblo de Dios, Vatican.va</a>.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,736 @@
+{
+ "libros": [
+  {
+   "id": "gn",
+   "nombre": "Génesis",
+   "abrev": "Gn",
+   "orden": 1,
+   "alias": [
+    "genesis"
+   ]
+  },
+  {
+   "id": "ex",
+   "nombre": "Éxodo",
+   "abrev": "Ex",
+   "orden": 2,
+   "alias": [
+    "exodo"
+   ]
+  },
+  {
+   "id": "lv",
+   "nombre": "Levítico",
+   "abrev": "Lv",
+   "orden": 3,
+   "alias": [
+    "levitico"
+   ]
+  },
+  {
+   "id": "nm",
+   "nombre": "Números",
+   "abrev": "Nm",
+   "orden": 4,
+   "alias": [
+    "numeros"
+   ]
+  },
+  {
+   "id": "dt",
+   "nombre": "Deuteronomio",
+   "abrev": "Dt",
+   "orden": 5,
+   "alias": [
+    "deuteronomio"
+   ]
+  },
+  {
+   "id": "jos",
+   "nombre": "Josué",
+   "abrev": "Jos",
+   "orden": 6,
+   "alias": [
+    "josue"
+   ]
+  },
+  {
+   "id": "jue",
+   "nombre": "Jueces",
+   "abrev": "Jue",
+   "orden": 7,
+   "alias": [
+    "jueces"
+   ]
+  },
+  {
+   "id": "rt",
+   "nombre": "Rut",
+   "abrev": "Rt",
+   "orden": 8,
+   "alias": [
+    "rut"
+   ]
+  },
+  {
+   "id": "1sm",
+   "nombre": "1 Samuel",
+   "abrev": "1 Sm",
+   "orden": 9,
+   "alias": [
+    "1 samuel",
+    "i samuel",
+    "primer libro de samuel",
+    "samuel 1",
+    "samuel i"
+   ]
+  },
+  {
+   "id": "2sm",
+   "nombre": "2 Samuel",
+   "abrev": "2 Sm",
+   "orden": 10,
+   "alias": [
+    "2 samuel",
+    "ii samuel",
+    "segundo libro de samuel",
+    "samuel 2",
+    "samuel ii"
+   ]
+  },
+  {
+   "id": "1re",
+   "nombre": "1 Reyes",
+   "abrev": "1 Re",
+   "orden": 11,
+   "alias": [
+    "1 reyes",
+    "i reyes",
+    "primer libro de los reyes",
+    "reyes 1",
+    "reyes i"
+   ]
+  },
+  {
+   "id": "2re",
+   "nombre": "2 Reyes",
+   "abrev": "2 Re",
+   "orden": 12,
+   "alias": [
+    "2 reyes",
+    "ii reyes",
+    "segundo libro de los reyes",
+    "reyes 2",
+    "reyes ii"
+   ]
+  },
+  {
+   "id": "1cro",
+   "nombre": "1 Crónicas",
+   "abrev": "1 Cro",
+   "orden": 13,
+   "alias": [
+    "1 cronicas",
+    "i cronicas",
+    "primer libro de las cronicas",
+    "cronicas 1",
+    "cronicas i"
+   ]
+  },
+  {
+   "id": "2cro",
+   "nombre": "2 Crónicas",
+   "abrev": "2 Cro",
+   "orden": 14,
+   "alias": [
+    "2 cronicas",
+    "ii cronicas",
+    "segundo libro de las cronicas",
+    "cronicas 2",
+    "cronicas ii"
+   ]
+  },
+  {
+   "id": "esd",
+   "nombre": "Esdras",
+   "abrev": "Esd",
+   "orden": 15,
+   "alias": [
+    "esdras"
+   ]
+  },
+  {
+   "id": "ne",
+   "nombre": "Nehemías",
+   "abrev": "Ne",
+   "orden": 16,
+   "alias": [
+    "nehemias"
+   ]
+  },
+  {
+   "id": "tb",
+   "nombre": "Tobías",
+   "abrev": "Tb",
+   "orden": 17,
+   "alias": [
+    "tobias",
+    "tobit"
+   ]
+  },
+  {
+   "id": "jdt",
+   "nombre": "Judit",
+   "abrev": "Jdt",
+   "orden": 18,
+   "alias": [
+    "judit"
+   ]
+  },
+  {
+   "id": "est",
+   "nombre": "Ester",
+   "abrev": "Est",
+   "orden": 19,
+   "alias": [
+    "ester"
+   ]
+  },
+  {
+   "id": "1mac",
+   "nombre": "1 Macabeos",
+   "abrev": "1 Mac",
+   "orden": 20,
+   "alias": [
+    "1 macabeos",
+    "i macabeos",
+    "primer libro de los macabeos",
+    "macabeos 1",
+    "macabeos i"
+   ]
+  },
+  {
+   "id": "2mac",
+   "nombre": "2 Macabeos",
+   "abrev": "2 Mac",
+   "orden": 21,
+   "alias": [
+    "2 macabeos",
+    "ii macabeos",
+    "segundo libro de los macabeos",
+    "macabeos 2",
+    "macabeos ii"
+   ]
+  },
+  {
+   "id": "job",
+   "nombre": "Job",
+   "abrev": "Jb",
+   "orden": 22,
+   "alias": [
+    "job"
+   ]
+  },
+  {
+   "id": "sal",
+   "nombre": "Salmos",
+   "abrev": "Sal",
+   "orden": 23,
+   "alias": [
+    "salmos"
+   ]
+  },
+  {
+   "id": "prov",
+   "nombre": "Proverbios",
+   "abrev": "Prov",
+   "orden": 24,
+   "alias": [
+    "proverbios"
+   ]
+  },
+  {
+   "id": "ecl",
+   "nombre": "Eclesiastés",
+   "abrev": "Ecl",
+   "orden": 25,
+   "alias": [
+    "eclesiastes",
+    
+    "cohelet",
+    "qohelet"
+   ]
+  },
+  {
+   "id": "cant",
+   "nombre": "Cantar de los Cantares",
+   "abrev": "Cant",
+   "orden": 26,
+   "alias": [
+    "cantar de los cantares",
+    "cantar"
+   ]
+  },
+  {
+   "id": "sab",
+   "nombre": "Sabiduría",
+   "abrev": "Sab",
+   "orden": 27,
+   "alias": [
+    "sabiduria"
+   ]
+  },
+  {
+   "id": "sir",
+   "nombre": "Eclesiástico (Sirácida)",
+   "abrev": "Eclo",
+   "orden": 28,
+   "alias": [
+    "eclesiastico",
+    "siracida",
+    "sirac"
+   ]
+  },
+  {
+   "id": "is",
+   "nombre": "Isaías",
+   "abrev": "Is",
+   "orden": 29,
+   "alias": [
+    "isaias"
+   ]
+  },
+  {
+   "id": "jer",
+   "nombre": "Jeremías",
+   "abrev": "Jr",
+   "orden": 30,
+   "alias": [
+    "jeremias"
+   ]
+  },
+  {
+   "id": "lam",
+   "nombre": "Lamentaciones",
+   "abrev": "Lam",
+   "orden": 31,
+   "alias": [
+    "lamentaciones"
+   ]
+  },
+  {
+   "id": "bar",
+   "nombre": "Baruc",
+   "abrev": "Ba",
+   "orden": 32,
+   "alias": [
+    "baruc"
+   ]
+  },
+  {
+   "id": "ez",
+   "nombre": "Ezequiel",
+   "abrev": "Ez",
+   "orden": 33,
+   "alias": [
+    "ezequiel"
+   ]
+  },
+  {
+   "id": "dn",
+   "nombre": "Daniel",
+   "abrev": "Dn",
+   "orden": 34,
+   "alias": [
+    "daniel"
+   ]
+  },
+  {
+   "id": "os",
+   "nombre": "Oseas",
+   "abrev": "Os",
+   "orden": 35,
+   "alias": [
+    "oseas"
+   ]
+  },
+  {
+   "id": "jl",
+   "nombre": "Joel",
+   "abrev": "Jl",
+   "orden": 36,
+   "alias": [
+    "joel"
+   ]
+  },
+  {
+   "id": "am",
+   "nombre": "Amós",
+   "abrev": "Am",
+   "orden": 37,
+   "alias": [
+    "amos"
+   ]
+  },
+  {
+   "id": "abd",
+   "nombre": "Abdías",
+   "abrev": "Abd",
+   "orden": 38,
+   "alias": [
+    "abdias"
+   ]
+  },
+  {
+   "id": "jon",
+   "nombre": "Jonás",
+   "abrev": "Jon",
+   "orden": 39,
+   "alias": [
+    "jonas"
+   ]
+  },
+  {
+   "id": "miq",
+   "nombre": "Miqueas",
+   "abrev": "Miq",
+   "orden": 40,
+   "alias": [
+    "miqueas"
+   ]
+  },
+  {
+   "id": "nah",
+   "nombre": "Nahúm",
+   "abrev": "Nah",
+   "orden": 41,
+   "alias": [
+    "nahum"
+   ]
+  },
+  {
+   "id": "hab",
+   "nombre": "Habacuc",
+   "abrev": "Hab",
+   "orden": 42,
+   "alias": [
+    "habacuc"
+   ]
+  },
+  {
+   "id": "sof",
+   "nombre": "Sofonías",
+   "abrev": "Sof",
+   "orden": 43,
+   "alias": [
+    "sofonias"
+   ]
+  },
+  {
+   "id": "ag",
+   "nombre": "Ageo",
+   "abrev": "Ag",
+   "orden": 44,
+   "alias": [
+    "ageo"
+   ]
+  },
+  {
+   "id": "zac",
+   "nombre": "Zacarías",
+   "abrev": "Za",
+   "orden": 45,
+   "alias": [
+    "zacarias"
+   ]
+  },
+  {
+   "id": "mal",
+   "nombre": "Malaquías",
+   "abrev": "Ml",
+   "orden": 46,
+   "alias": [
+    "malaquias"
+   ]
+  },
+  {
+   "id": "mt",
+   "nombre": "Mateo",
+   "abrev": "Mt",
+   "orden": 47,
+   "alias": [
+    "mateo",
+    "san mateo"
+   ]
+  },
+  {
+   "id": "mc",
+   "nombre": "Marcos",
+   "abrev": "Mc",
+   "orden": 48,
+   "alias": [
+    "marcos",
+    "san marcos"
+   ]
+  },
+  {
+   "id": "lc",
+   "nombre": "Lucas",
+   "abrev": "Lc",
+   "orden": 49,
+   "alias": [
+    "lucas",
+    "san lucas"
+   ]
+  },
+  {
+   "id": "jn",
+   "nombre": "Juan",
+   "abrev": "Jn",
+   "orden": 50,
+   "alias": [
+    "juan",
+    "san juan"
+   ]
+  },
+  {
+   "id": "hch",
+   "nombre": "Hechos de los Apóstoles",
+   "abrev": "Hch",
+   "orden": 51,
+   "alias": [
+    "hechos"
+   ]
+  },
+  {
+   "id": "rom",
+   "nombre": "Romanos",
+   "abrev": "Rm",
+   "orden": 52,
+   "alias": [
+    "romanos"
+   ]
+  },
+  {
+   "id": "1cor",
+   "nombre": "1 Corintios",
+   "abrev": "1 Co",
+   "orden": 53,
+   "alias": [
+    "1 corintios",
+    "i corintios",
+    "primera carta a los corintios",
+    "corintios 1",
+    "corintios i"
+   ]
+  },
+  {
+   "id": "2cor",
+   "nombre": "2 Corintios",
+   "abrev": "2 Co",
+   "orden": 54,
+   "alias": [
+    "2 corintios",
+    "ii corintios",
+    "segunda carta a los corintios",
+    "corintios 2",
+    "corintios ii"
+   ]
+  },
+  {
+   "id": "gal",
+   "nombre": "Gálatas",
+   "abrev": "Ga",
+   "orden": 55,
+   "alias": [
+    "galatas"
+   ]
+  },
+  {
+   "id": "ef",
+   "nombre": "Efesios",
+   "abrev": "Ef",
+   "orden": 56,
+   "alias": [
+    "efesios"
+   ]
+  },
+  {
+   "id": "flp",
+   "nombre": "Filipenses",
+   "abrev": "Flp",
+   "orden": 57,
+   "alias": [
+    "filipenses"
+   ]
+  },
+  {
+   "id": "col",
+   "nombre": "Colosenses",
+   "abrev": "Col",
+   "orden": 58,
+   "alias": [
+    "colosenses"
+   ]
+  },
+  {
+   "id": "1tes",
+   "nombre": "1 Tesalonicenses",
+   "abrev": "1 Ts",
+   "orden": 59,
+   "alias": [
+    "1 tesalonicenses",
+    "i tesalonicenses",
+    "tesalonicenses 1",
+    "tesalonicenses i"
+   ]
+  },
+  {
+   "id": "2tes",
+   "nombre": "2 Tesalonicenses",
+   "abrev": "2 Ts",
+   "orden": 60,
+   "alias": [
+    "2 tesalonicenses",
+    "ii tesalonicenses",
+    "tesalonicenses 2",
+    "tesalonicenses ii"
+   ]
+  },
+  {
+   "id": "1tim",
+   "nombre": "1 Timoteo",
+   "abrev": "1 Tm",
+   "orden": 61,
+   "alias": [
+    "1 timoteo",
+    "i timoteo",
+    "timoteo 1",
+    "timoteo i"
+   ]
+  },
+  {
+   "id": "2tim",
+   "nombre": "2 Timoteo",
+   "abrev": "2 Tm",
+   "orden": 62,
+   "alias": [
+    "2 timoteo",
+    "ii timoteo",
+    "timoteo 2",
+    "timoteo ii"
+   ]
+  },
+  {
+   "id": "tit",
+   "nombre": "Tito",
+   "abrev": "Tt",
+   "orden": 63,
+   "alias": [
+    "tito"
+   ]
+  },
+  {
+   "id": "flm",
+   "nombre": "Filemón",
+   "abrev": "Flm",
+   "orden": 64,
+   "alias": [
+    "filemon"
+   ]
+  },
+  {
+   "id": "heb",
+   "nombre": "Hebreos",
+   "abrev": "Hb",
+   "orden": 65,
+   "alias": [
+    "hebreos"
+   ]
+  },
+  {
+   "id": "sant",
+   "nombre": "Santiago",
+   "abrev": "St",
+   "orden": 66,
+   "alias": [
+    "santiago"
+   ]
+  },
+  {
+   "id": "1pe",
+   "nombre": "1 Pedro",
+   "abrev": "1 P",
+   "orden": 67,
+   "alias": [
+    "1 pedro",
+    "i pedro",
+    "pedro 1",
+    "pedro i"
+   ]
+  },
+  {
+   "id": "2pe",
+   "nombre": "2 Pedro",
+   "abrev": "2 P",
+   "orden": 68,
+   "alias": [
+    "2 pedro",
+    "ii pedro",
+    "pedro 2",
+    "pedro ii"
+   ]
+  },
+  {
+   "id": "1jn",
+   "nombre": "1 Juan",
+   "abrev": "1 Jn",
+   "orden": 69,
+   "alias": [
+    "1 juan",
+    "i juan",
+    "juan 1"
+   ]
+  },
+  {
+   "id": "2jn",
+   "nombre": "2 Juan",
+   "abrev": "2 Jn",
+   "orden": 70,
+   "alias": [
+    "2 juan",
+    "ii juan",
+    "juan 2"
+   ]
+  },
+  {
+   "id": "3jn",
+   "nombre": "3 Juan",
+   "abrev": "3 Jn",
+   "orden": 71,
+   "alias": [
+    "3 juan",
+    "iii juan",
+    "juan 3"
+   ]
+  },
+  {
+   "id": "jds",
+   "nombre": "Judas",
+   "abrev": "Jds",
+   "orden": 72,
+   "alias": [
+    "judas"
+   ]
+  },
+  {
+   "id": "ap",
+   "nombre": "Apocalipsis",
+   "abrev": "Ap",
+   "orden": 73,
+   "alias": [
+    "apocalipsis"
+   ]
+  }
+ ]
+}

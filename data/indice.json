@@ -1,0 +1,104 @@
+{
+ "version": 1,
+ "tiempos": [
+  {
+   "id": "adviento",
+   "cod": "adv",
+   "nombre": "Adviento",
+   "archivo": "plan/01-adviento.json"
+  },
+  {
+   "id": "navidad",
+   "cod": "nav",
+   "nombre": "Navidad",
+   "archivo": "plan/02-navidad.json"
+  },
+  {
+   "id": "septuagesima",
+   "cod": "sep",
+   "nombre": "Septuagésima",
+   "archivo": "plan/03-septuagesima.json"
+  },
+  {
+   "id": "cuaresma",
+   "cod": "cua",
+   "nombre": "Cuaresma y Semana Santa",
+   "archivo": "plan/04-cuaresma.json"
+  },
+  {
+   "id": "pascua",
+   "cod": "pas",
+   "nombre": "Pascua",
+   "archivo": "plan/05-pascua.json"
+  },
+  {
+   "id": "pentecostes",
+   "cod": "pen",
+   "nombre": "Pentecostés y Trinidad",
+   "archivo": "plan/06-pentecostes.json"
+  },
+  {
+   "id": "ordinario",
+   "cod": "ord",
+   "nombre": "Tiempo Ordinario",
+   "archivo": "plan/07-ordinario.json"
+  }
+ ],
+ "libros": [
+  "1cor",
+  "1cro",
+  "1jn",
+  "1mac",
+  "1pe",
+  "1re",
+  "1sm",
+  "1tes",
+  "1tim",
+  "2cor",
+  "2cro",
+  "2jn",
+  "2pe",
+  "2re",
+  "2sm",
+  "2tes",
+  "2tim",
+  "3jn",
+  "ap",
+  "bar",
+  "cant",
+  "dt",
+  "ecl",
+  "ef",
+  "esd",
+  "est",
+  "ex",
+  "flm",
+  "flp",
+  "gal",
+  "gn",
+  "hch",
+  "heb",
+  "is",
+  "jds",
+  "jer",
+  "job",
+  "jos",
+  "jue",
+  "lam",
+  "lc",
+  "lv",
+  "mal",
+  "mc",
+  "ne",
+  "nm",
+  "prov",
+  "rom",
+  "rt",
+  "sab",
+  "sant",
+  "sir",
+  "tb",
+  "tit",
+  "zac"
+ ]
+}
