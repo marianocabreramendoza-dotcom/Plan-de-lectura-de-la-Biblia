@@ -13,7 +13,7 @@ Uso típico (solo los libros que usa el plan):
     python3 scripts/descargar_biblia.py --plan data            # descarga y escribe data/biblia/*.json
     python3 scripts/descargar_biblia.py --libros is,rt         # solo algunos
     python3 scripts/descargar_biblia.py --sondeo               # muestra cómo se interpreta el índice y UNA página, sin escribir
-    python3 scripts/descargar_biblia.py --alias "Eclesiástico=sir"   # si un nombre del índice no se reconoce
+    python3 scripts/descargar_biblia.py --alias "NOMBRE EN EL ÍNDICE=id"   # si un nombre del índice no se reconoce
 
 Es cortés con el servidor (pausa entre peticiones) y guarda en caché las páginas en scripts/.cache/
 para poder reanudar. Solo usa la biblioteca estándar de Python.
@@ -119,6 +119,8 @@ def analizar_html(raw):
 
 
 # ---------------------------------------------------------------- índice (libros y capítulos)
+# Estructura real del índice (comprobada en vatican.va): el nombre de cada libro va en <font size=3>
+# (a veces dentro de un enlace) y sus capítulos son enlaces <a href=__P2.HTM>1</a>.
 def construir_alias(libros, extra):
     tabla = {}
     for l in libros:
@@ -130,48 +132,55 @@ def construir_alias(libros, extra):
     return tabla
 
 
+def normalizar_nombre(nombre):
+    """'PRIMER LIBRO DE LOS REYES' -> '1 reyes'; 'CARTA A LOS GALATAS' -> 'galatas'."""
+    n = norm(nombre)
+    if n == 'carta de jeremias':
+        return n
+    n = re.sub(r'^(primer|primera)\b', '1', n)
+    n = re.sub(r'^segund[oa]\b', '2', n)
+    n = re.sub(r'^tercer[a]?\b', '3', n)
+    n = re.sub(r'^(\d) (libro de los|libro de las|libro de|carta a los|carta a|carta de san|carta de) ', r'\1 ', n)
+    n = re.sub(r'^(carta a los|carta a|carta de san|carta de|evangelio segun san) ', '', n)
+    return n
+
+
 def leer_indice(libros, extra_alias):
-    """Devuelve {id_libro: {cap(int): 'archivo.HTM'}} y la lista de textos no reconocidos."""
-    lineas, enlaces = analizar_html(descargar('_INDEX.HTM'))
+    """Devuelve ({id_libro: {cap(int): 'archivo.HTM'}}, [nombres sin reconocer])."""
+    html_ = decodificar(descargar('_INDEX.HTM'))
     alias = construir_alias(libros, extra_alias)
+    alias['carta de jeremias'] = '_cartajer'          # en Vatican.va es un libro aparte; el plan lo cuenta como Baruc 6
     actual, resultado, desconocidos = None, {}, []
-    for texto, href in enlaces:
-        if not href or not re.search(r'_?P\d+\.HTM', href, re.I):
-            continue
-        archivo = os.path.basename(href.split('#')[0])
-        m = re.fullmatch(r'(?:cap[ií]tulo|cap\.?)?\s*(\d+)', norm(texto))
-        if m and actual:
-            resultado.setdefault(actual, {}).setdefault(int(m.group(1)), archivo)
-            continue
-        t = norm(texto)
-        if t in alias:
-            actual = alias[t]
-            resultado.setdefault(actual, {})
-        else:
-            actual = None
-            if texto:
-                desconocidos.append(texto)
+    token = re.compile(r'<font size=3>(.*?)</font>|<a href=["\']?([^>\s"\']+)["\']?>\s*(\d+)\s*</a>', re.I | re.S)
+    for m in token.finditer(html_):
+        if m.group(1) is not None:
+            nombre = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip()
+            actual = alias.get(norm(nombre)) or alias.get(normalizar_nombre(nombre))
+            if actual:
+                resultado.setdefault(actual, {})
+            elif nombre not in ('El Antiguo Testamento', 'El Nuevo Testamento'):
+                desconocidos.append(nombre)
+        elif actual:
+            resultado[actual].setdefault(int(m.group(3)), os.path.basename(m.group(2)))
     return resultado, desconocidos
 
 
 # ---------------------------------------------------------------- capítulo
-RUIDO = re.compile(r'^(la santa sede|back|up|ayuda|biblia|intratext|texto|anterior|siguiente|pulse aqu|cap[ií]tulo \d+$|'
-                   r'copyright|©|libreria editrice|\d+ de \d+$)', re.I)
-VERSO = re.compile(r'^(\d{1,3}(?:[a-z]{1,2})?)\s+(\S.*)$')
+# Cada versículo es un párrafo <p class=MsoNormal> que empieza por su número ("1 Al principio…").
+PARRAFO = re.compile(r'<p class=MsoNormal[^>]*>(.*?)</p>', re.I | re.S)
+VERSO = re.compile(r'^(\d{1,3}(?:[a-z]{1,2})?)\s+(\S.*)$', re.S)
 
 
 def extraer_versos(raw):
-    lineas, _ = analizar_html(raw)
-    versos, actual = [], None
-    for ln in lineas:
-        if RUIDO.match(ln):
-            continue
-        m = VERSO.match(ln)
-        if m:
-            actual = [m.group(1), m.group(2).strip()]
-            versos.append(actual)
-        elif actual and not re.fullmatch(r'[\W\d]*', ln):
-            actual[1] += '\n' + ln          # continuación (verso en varias líneas / poesía)
+    versos = []
+    for m in PARRAFO.finditer(decodificar(raw)):
+        txt = html.unescape(re.sub(r'<[^>]+>', '', m.group(1)))
+        txt = re.sub(r'\s+', ' ', txt.replace('\xa0', ' ')).strip()
+        v = VERSO.match(txt)
+        if v:
+            versos.append([v.group(1), v.group(2).strip()])
+        elif versos and txt:
+            versos[-1][1] += '\n' + txt               # párrafo sin número: continuación del verso anterior
     return versos
 
 
@@ -227,6 +236,9 @@ def main():
             continue
         print('→', nombres[i], f'({len(indice[i])} capítulos)')
         libro = descargar_libro(i, nombres[i], indice[i])
+        if i == 'bar' and indice.get('_cartajer'):                       # Carta de Jeremías = Baruc 6
+            for n, arch in indice['_cartajer'].items():
+                libro['caps']['6'] = extraer_versos(descargar(arch))
         json.dump(libro, open(os.path.join(salida, f'{i}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('Listo. Ahora ejecuta: python3 scripts/verificar_plan.py')
 
