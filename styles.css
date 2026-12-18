@@ -116,7 +116,10 @@ code { font-size: .85em; background: var(--bg2); padding: 0 .25em; border-radius
 @media print { .barra-sup, .menu, .velo, .nav-dias, .pie-dia, .check { display: none !important; } body { background: #fff; color: #000; } }
 
 /* logo Ad Fontes: silueta teñida con el color del tiempo litúrgico */
-.logo { display: inline-block; aspect-ratio: 1; background-color: var(--acento); -webkit-mask: url(assets/logo.png) center / contain no-repeat; mask: url(assets/logo.png) center / contain no-repeat; transition: background-color .3s; }
+.logo { display: inline-block; aspect-ratio: 1; background: url(assets/logo-color.png) center / contain no-repeat; }
+@supports ((mask-image: url(a.png)) or (-webkit-mask-image: url(a.png))) {
+  .logo { background: var(--acento); -webkit-mask: url(assets/logo.png) center / contain no-repeat; mask: url(assets/logo.png) center / contain no-repeat; transition: background-color .3s; }
+}
 .marca { display: inline-flex; align-items: center; gap: .55rem; }
 .marca .logo { width: 1.9rem; }
 .portada { text-align: center; padding: .6rem 0 .4rem; }
