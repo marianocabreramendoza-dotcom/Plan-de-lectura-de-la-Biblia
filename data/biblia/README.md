@@ -14,3 +14,7 @@ Nota: el texto es © Libreria Editrice Vaticana. Revisa las condiciones de uso a
 Tras descargar, `python3 scripts/corregir_texto.py` aplica tres correcciones puntuales (una referencia cruzada colada
 en 2 Re 24 y dos versículos pegados en Hch 28:1 y Esd 1:10). Es idempotente.
 Los textos de Vatican.va traen algunos versículos en orden distinto al numérico (p. ej. Is 33:23 antes del 22): es el original.
+
+**Ester:** los suplementos griegos (en Vatican.va, «Ester, suplementos griegos») están dentro de `est.json` como capítulos
+101, 103, 104, 105, 108 y 110. `app.js` (`Refs.SUPLEMENTOS`) y `scripts/verificar_plan.py` traducen las referencias del plan
+con letras (1:1a-1l, 4:17b-17m…) a esos capítulos. La correspondencia se hizo por el contenido de cada pasaje.

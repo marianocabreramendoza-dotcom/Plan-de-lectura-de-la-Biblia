@@ -145,12 +145,22 @@ const Refs = (() => {
     return { versos: out, completo };
   }
 
+  /* Suplementos griegos de Ester: el plan usa la numeración con letras (1:1a-1l…); en Vatican.va son capítulos
+   * aparte. Se guardan en est.json como capítulos 101, 103, 104, 105, 108 y 110 y se enlazan aquí. */
+  const SUPLEMENTOS = {
+    est: {
+      '1:1a-1l': '101:1-11', '1:1m-1r': '101:12-17', '1:1s-9': '1:1-9', '3:13b-15': '103:1-7;3:14-15',
+      '4:17b-17m': '104:1-11', '4:17n-17gg': '104:12-30', '8:12b-12x': '108:1-21', '10:3b-3l': '110:1-10', '10:3m': '110:11'
+    }
+  };
+  const equivalencias = (libro, rg) => ((SUPLEMENTOS[libro] || {})[rg] || rg).split(';');
+
   const inicio = rg => { const p = parse(rg.split(';')[0]); return p ? `${p.c1}:${p.v1}` : ''; };
   const fin = rg => {
     const partes = rg.split(';'); const p = parse(partes[partes.length - 1]);
     return p ? `${p.c2}:${p.v2}` : '';
   };
-  return { parse, versos, inicio, fin };
+  return { parse, versos, inicio, fin, equivalencias, SUPLEMENTOS };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { Calendario, Refs };
@@ -481,12 +491,12 @@ if (typeof document !== 'undefined') (function () {
     const cab = h('header', { class: 'pericopa-cab' }, h('span', { class: 'ref' }, fmtRef(g.libro, it.r)), it.t && it.t !== 'Título' ? h('h3', {}, it.t) : null);
     const art = h('article', { class: 'pericopa' }, cab);
     if (P.solo || !caps) return art;
-    for (const rg of it.r.split(';')) {
+    for (const rg of it.r.split(';').flatMap(x => Refs.equivalencias(g.libro, x))) {
       const { versos, completo, suplemento } = Refs.versos(caps, rg);
       if (!versos.length) { art.append(h('p', { class: 'aviso' }, suplemento ? `${rg}: suplemento griego de Ester; léelo en Vatican.va («Ester, suplementos griegos»).` : `No encontré ${rg} en el texto descargado.`)); continue; }
       const p = h('p', { class: 'versos' });
       versos.forEach((v, i) => {
-        if (i && v.c !== versos[i - 1].c) p.append(h('span', { class: 'cap-n' }, `${v.c}`));
+        if (i && v.c !== versos[i - 1].c && v.c < 100 && versos[i - 1].c < 100) p.append(h('span', { class: 'cap-n' }, `${v.c}`));
         p.append(h('sup', { class: 'n' + (v.parcial ? ' parcial' : ''), title: v.parcial ? 'Versículo compartido con otra lectura del plan' : null }, v.n), ' ', h('span', { class: 'v' }, v.t), ' ');
       });
       art.append(p);
