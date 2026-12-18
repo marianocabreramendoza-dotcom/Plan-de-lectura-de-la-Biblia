@@ -49,6 +49,8 @@ for f in sorted(glob.glob(os.path.join(data, 'plan', '*.json'))):
                 for rg in it['r'].split(';'):
                     total += 1
                     c1, v1, c2, v2 = partir(rg)
+                    if re.search(r'[d-z]$', v1) or re.search(r'[d-z]$', v2):
+                        continue          # suplementos griegos de Ester (ver app.js)
                     for c, v in ((c1, v1), (c2, v2)):
                         if str(c) not in caps:
                             errores.append(f'{d["id"]} {lib} {rg}: no existe el capítulo {c}')

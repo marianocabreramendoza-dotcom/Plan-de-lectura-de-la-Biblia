@@ -116,6 +116,8 @@ const Refs = (() => {
   function versos(caps, rg) {
     const r = parse(rg);
     if (!r || !caps) return { versos: [], completo: false };
+    // Sufijos de letra mayores que «c» (1:1a-1l, 4:17b-17m…) son los suplementos griegos de Ester: no existen con esa numeración
+    if (/[d-z]/.test(r.v1.replace(/^\d+/, '')) || /[d-z]/.test(r.v2.replace(/^\d+/, ''))) return { versos: [], completo: false, suplemento: true };
     const out = [];
     let completo = true;
     for (let c = r.c1; c <= r.c2; c++) {
@@ -470,8 +472,8 @@ if (typeof document !== 'undefined') (function () {
     const art = h('article', { class: 'pericopa' }, cab);
     if (P.solo || !caps) return art;
     for (const rg of it.r.split(';')) {
-      const { versos, completo } = Refs.versos(caps, rg);
-      if (!versos.length) { art.append(h('p', { class: 'aviso' }, `No encontré ${rg} en el texto descargado.`)); continue; }
+      const { versos, completo, suplemento } = Refs.versos(caps, rg);
+      if (!versos.length) { art.append(h('p', { class: 'aviso' }, suplemento ? `${rg}: suplemento griego de Ester; léelo en Vatican.va («Ester, suplementos griegos»).` : `No encontré ${rg} en el texto descargado.`)); continue; }
       const p = h('p', { class: 'versos' });
       versos.forEach((v, i) => {
         if (i && v.c !== versos[i - 1].c) p.append(h('span', { class: 'cap-n' }, `${v.c}`));
