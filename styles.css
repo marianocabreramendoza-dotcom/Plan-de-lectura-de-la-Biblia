@@ -135,3 +135,14 @@ code { font-size: .85em; background: var(--bg2); padding: 0 .25em; border-radius
 .salmo { margin: 1.5rem 0; border: 1px solid var(--linea); border-radius: 6px; padding: .6rem .9rem; background: var(--bg2); }
 .salmo summary { cursor: pointer; font: 600 .8rem var(--sans); letter-spacing: .06em; color: var(--acento); }
 .salmo .versos { margin-top: .8rem; }
+
+/* Tiempos y semanas en cuadrícula de tarjetas */
+.lista.tiempos, .lista.semanas { border-top: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.lista.semanas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.lista.tiempos li, .lista.semanas li { border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.lista.tiempos li { border-top: 4px solid var(--acento); }
+.lista.tiempos li.morado { border-top-color: var(--c-morado); } .lista.tiempos li.dorado { border-top-color: var(--c-dorado); }
+.lista.tiempos li.verde { border-top-color: var(--c-verde); } .lista.tiempos li.rojo { border-top-color: var(--c-rojo); }
+.lista.tiempos a, .lista.semanas a { padding: .9rem 1rem; height: 100%; align-content: start; }
+.lista.tiempos a:hover, .lista.semanas a:hover { background: var(--bg2); }
+.lista.semanas .nom { font-size: .98rem; }

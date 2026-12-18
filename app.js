@@ -328,7 +328,7 @@ if (typeof document !== 'undefined') (function () {
     const ul = $('#lista-tiempos');
     ul.replaceChildren(...S.tiempos.map(t => {
       const c = contar(diasDe(t));
-      return h('li', {}, h('a', { href: `#/tiempo/${t.id}` }, h('span', {}, h('span', { class: 'punto ' + COLOR[t.id] }), t.nombre), h('small', {}, `${c.pct} %`), barra(c.pct)));
+      return h('li', { class: COLOR[t.id] }, h('a', { href: `#/tiempo/${t.id}` }, h('span', {}, h('span', { class: 'punto ' + COLOR[t.id] }), t.nombre), h('small', {}, `${c.pct} %`), barra(c.pct)));
     }));
     document.documentElement.dataset.tema = P.tema;
     document.documentElement.dataset.lit = litActual;
@@ -358,7 +358,7 @@ if (typeof document !== 'undefined') (function () {
   function listaTiempos() {
     return h('ol', { class: 'lista tiempos' }, S.tiempos.map(t => {
       const c = contar(diasDe(t));
-      return h('li', {}, h('a', { href: `#/tiempo/${t.id}` },
+      return h('li', { class: COLOR[t.id] }, h('a', { href: `#/tiempo/${t.id}` },
         h('span', { class: 'nom' }, h('span', { class: 'punto ' + COLOR[t.id] }), t.nombre), h('span', { class: 'meta' }, `${t.semanas.length} ${t.semanas.length === 1 ? 'semana' : 'semanas'} · ${c.c}/${c.t} días`), barra(c.pct)));
     }));
   }
