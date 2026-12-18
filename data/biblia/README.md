@@ -10,3 +10,7 @@ Formato: `{"id":"is","nombre":"Isaías","fuente":"…","caps":{"1":[["1","texto�
 La app los carga bajo demanda (solo el libro del día). Sin ellos, la app muestra títulos y referencias.
 
 Nota: el texto es © Libreria Editrice Vaticana. Revisa las condiciones de uso antes de publicarlo.
+
+Tras descargar, `python3 scripts/corregir_texto.py` aplica tres correcciones puntuales (una referencia cruzada colada
+en 2 Re 24 y dos versículos pegados en Hch 28:1 y Esd 1:10). Es idempotente.
+Los textos de Vatican.va traen algunos versículos en orden distinto al numérico (p. ej. Is 33:23 antes del 22): es el original.
