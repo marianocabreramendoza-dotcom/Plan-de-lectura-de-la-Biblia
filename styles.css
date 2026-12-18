@@ -122,9 +122,9 @@ code { font-size: .85em; background: var(--bg2); padding: 0 .25em; border-radius
 }
 .marca { display: inline-flex; align-items: center; gap: .55rem; }
 .marca .logo { width: 1.9rem; }
-.portada { text-align: center; padding: .6rem 0 .4rem; }
-.portada .logo { width: min(11rem, 52vw); }
-.portada .titulo { margin-top: .6rem; }
+.portada { text-align: center; padding: .2rem 0 .2rem; }
+.portada .logo { width: 4.6rem; }
+.portada .titulo { margin-top: .4rem; font-size: 1.6rem; }
 .portada .movimiento { margin: 0; font-variant: small-caps; letter-spacing: .14em; color: var(--acento); font-size: 1.05rem; }
 .portada .lead { max-width: 28rem; margin: .8rem auto 0; }
 .tiempo-actual { display: inline-flex; align-items: center; gap: .5rem; margin: 1rem 0 0; font: .8rem var(--sans); color: var(--mute); }
