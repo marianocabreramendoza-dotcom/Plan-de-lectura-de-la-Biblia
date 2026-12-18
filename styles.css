@@ -131,3 +131,7 @@ code { font-size: .85em; background: var(--bg2); padding: 0 .25em; border-radius
 .punto { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--acento); flex: none; }
 .punto.morado { background: var(--c-morado); } .punto.dorado { background: var(--c-dorado); } .punto.verde { background: var(--c-verde); } .punto.rojo { background: var(--c-rojo); }
 .lista .nom, .menu-lista a > span:first-child { display: inline-flex; align-items: center; gap: .55rem; }
+
+.salmo { margin: 1.5rem 0; border: 1px solid var(--linea); border-radius: 6px; padding: .6rem .9rem; background: var(--bg2); }
+.salmo summary { cursor: pointer; font: 600 .8rem var(--sans); letter-spacing: .06em; color: var(--acento); }
+.salmo .versos { margin-top: .8rem; }

@@ -30,6 +30,7 @@ def partir(rango):
 
 SUP = {'1:1a-1l': '101:1-11', '1:1m-1r': '101:12-17', '1:1s-9': '1:1-9', '3:13b-15': '103:1-7;3:14-15', '4:17b-17m': '104:1-11',
        '4:17n-17gg': '104:12-30', '8:12b-12x': '108:1-21', '10:3b-3l': '110:1-10', '10:3m': '110:11'}   # igual que app.js
+SUP_DN = {'3:24s-90s': '103:24-90', '13:1-64': '113:1-64', '14:1-42': '114:1-42'}
 libros = {}
 faltan, errores, total = set(), [], 0
 for f in sorted(glob.glob(os.path.join(data, 'plan', '*.json'))):
@@ -48,7 +49,7 @@ for f in sorted(glob.glob(os.path.join(data, 'plan', '*.json'))):
                 if caps is None:
                     faltan.add(lib)
                     continue
-                for rg in [y for x in it['r'].split(';') for y in (SUP.get(x, x) if lib == 'est' else x).split(';')]:
+                for rg in [y for x in it['r'].split(';') for y in (SUP.get(x, x) if lib == 'est' else SUP_DN.get(x, x) if lib == 'dn' else x).split(';')]:
                     total += 1
                     c1, v1, c2, v2 = partir(rg)
                     for c, v in ((c1, v1), (c2, v2)):

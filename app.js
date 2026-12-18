@@ -151,7 +151,9 @@ const Refs = (() => {
     est: {
       '1:1a-1l': '101:1-11', '1:1m-1r': '101:12-17', '1:1s-9': '1:1-9', '3:13b-15': '103:1-7;3:14-15',
       '4:17b-17m': '104:1-11', '4:17n-17gg': '104:12-30', '8:12b-12x': '108:1-21', '10:3b-3l': '110:1-10', '10:3m': '110:11'
-    }
+    },
+    // Daniel: en dn.json los suplementos griegos son los capítulos 103 (3,24-90), 113 (Susana) y 114 (Bel y el dragón)
+    dn: { '3:24s-90s': '103:24-90', '13:1-64': '113:1-64', '14:1-42': '114:1-42' }
   };
   const equivalencias = (libro, rg) => ((SUPLEMENTOS[libro] || {})[rg] || rg).split(';');
 
@@ -434,7 +436,8 @@ if (typeof document !== 'undefined') (function () {
       h('p', { class: 'sup' }, `${d.semana.nombre}${f != null ? ' · ' + cap1(etiquetaDia(d)) : ''}`));
     const cuerpo = h('div', { class: 'cuerpo' });
     const marca = h('div', { class: 'pie-dia' });
-    pintar(tituloDia(d), [cabecera, cuerpo, marca, navDias(ant, sig)], d.tiempo.id);
+    const salmo = f != null && S.libros.sal ? salmoDelDia(f) : null;
+    pintar(tituloDia(d), [cabecera, cuerpo, salmo, marca, navDias(ant, sig)], d.tiempo.id);
     P.ultimo = id; guardar();
 
     d.grupos.forEach((g, gi) => cuerpo.append(grupoNodo(d, g, gi)));
@@ -445,6 +448,26 @@ if (typeof document !== 'undefined') (function () {
       marca.replaceChildren(contable(d) ? bt : h('p', { class: 'nota' }, 'Este día contiene solo notas explicativas.'));
     };
     redib();
+  }
+
+  /* Salmo del día (opcional, no cuenta en el progreso): los 150 salmos se reparten a lo largo del año litúrgico
+   * (de un Adviento al siguiente), cada uno durante 2 o 3 días consecutivos. */
+  function salmoDelDia(f) {
+    const y = Calendario.anio(f);
+    const ini = f >= Calendario.adviento(y) ? Calendario.adviento(y) : Calendario.adviento(y - 1);
+    const fin = f >= Calendario.adviento(y) ? Calendario.adviento(y + 1) : Calendario.adviento(y);
+    const n = Math.min(150, Math.floor(((f - ini) * 150) / (fin - ini)) + 1);
+    const det = h('details', { class: 'salmo' }, h('summary', {}, `Salmo del día (opcional) · Sal ${n}`));
+    let cargado = false;
+    det.addEventListener('toggle', () => {
+      if (!det.open || cargado) return;
+      cargado = true;
+      textoLibro('sal').then(caps => {
+        if (!caps || !caps[n]) { det.append(h('p', { class: 'aviso' }, 'Texto no disponible.')); return; }
+        det.append(h('p', { class: 'versos' }, caps[n].flatMap(([num, t]) => [h('sup', { class: 'n' }, num), ' ', h('span', { class: 'v' }, t), ' '])));
+      });
+    });
+    return det;
   }
 
   function navDias(ant, sig) {
@@ -493,7 +516,7 @@ if (typeof document !== 'undefined') (function () {
     if (P.solo || !caps) return art;
     for (const rg of it.r.split(';').flatMap(x => Refs.equivalencias(g.libro, x))) {
       const { versos, completo, suplemento } = Refs.versos(caps, rg);
-      if (!versos.length) { art.append(h('p', { class: 'aviso' }, suplemento ? `${rg}: suplemento griego de Ester; léelo en Vatican.va («Ester, suplementos griegos»).` : `No encontré ${rg} en el texto descargado.`)); continue; }
+      if (!versos.length) { art.append(h('p', { class: 'aviso' }, suplemento ? `${rg}: suplemento griego; léelo en Vatican.va («Suplementos griegos»).` : `No encontré ${rg} en el texto descargado.`)); continue; }
       const p = h('p', { class: 'versos' });
       versos.forEach((v, i) => {
         if (i && v.c !== versos[i - 1].c && v.c < 100 && versos[i - 1].c < 100) p.append(h('span', { class: 'cap-n' }, `${v.c}`));

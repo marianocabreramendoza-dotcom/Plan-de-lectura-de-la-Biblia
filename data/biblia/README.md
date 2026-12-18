@@ -18,3 +18,8 @@ Los textos de Vatican.va traen algunos versículos en orden distinto al numéric
 **Ester:** los suplementos griegos (en Vatican.va, «Ester, suplementos griegos») están dentro de `est.json` como capítulos
 101, 103, 104, 105, 108 y 110. `app.js` (`Refs.SUPLEMENTOS`) y `scripts/verificar_plan.py` traducen las referencias del plan
 con letras (1:1a-1l, 4:17b-17m…) a esos capítulos. La correspondencia se hizo por el contenido de cada pasaje.
+
+## Libros añadidos (diciembre 2026)
+Salmos, Ezequiel, Daniel, Oseas, Joel, Amós, Abdías, Jonás, Miqueas, Nahúm, Habacuc, Sofonías, Ageo, Judit, 2 Macabeos,
+Mateo, Juan y Colosenses, de Vatican.va («El libro del Pueblo de Dios»). En `dn.json`, los suplementos griegos van como
+capítulos 103 (Dn 3,24-90), 113 (Susana) y 114 (Bel y el dragón); el plan los cita como `3:24s-90s`, `13:1-64` y `14:1-42`.
