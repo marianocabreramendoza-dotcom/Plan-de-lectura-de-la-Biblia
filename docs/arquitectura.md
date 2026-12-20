@@ -24,11 +24,10 @@ Referencias: `c:v`, `c:v-v`, `c:v-c:v`, `c:v-c:*`, varias separadas por `;`, suf
 Versículos partidos entre dos lecturas se muestran completos con una marca punteada en el número.
 
 ## Ampliación del plan (dic. 2026)
-`scripts/ampliar_plan.py` (parte del plan original de los PDF) completa el plan para leer toda la Biblia, repartiendo por **palabras** (`scripts/palabras.py` mide la carga diaria):
-- **Cola del Ordinario:** los 31 días finales (jueves de la semana 24 → sábado de la 28; el Ordinario dispone de ≥195 días en cualquier año) llevan Sab 10-19, 2 Macabeos, Profetas Menores, Ezequiel y Daniel (≈2 900 palabras/día, máx. 3 044; un capítulo largo puede partirse en dos días). Son los libros que la Liturgia de las Horas reparte entre las semanas XXII-XXXIV (Año I y II); sus referencias están en `docs/oficio-lectura-semanas-22-34.md`.
-- **Judit:** 6 días livianos de las semanas 14-23 del Ordinario.
-- **Colosenses:** viernes de la semana 4, antes de Tito.
-- **Mateo** (13 días livianos de Adviento 1-3, Septuagésima y Cuaresma, y uno de Semana Santa) y **Juan** (12 días livianos de Pascua 2-7 y Pentecostés), ≈2 400 palabras añadidas por día. Solo se usan días que existen en todos los años.
+`scripts/ampliar_plan.py` parte del plan original de los PDF y lo completa siguiendo el esquema del documento «Plan litúrgico tradicional de lectura anual de la Biblia» (ver `docs/correspondencia-plan-original.md`). El reparto es por **palabras** (`scripts/palabras.py` mide la carga diaria).
+- **Cola del Ordinario:** los 31 días finales (jueves de la semana 24 → sábado de la 28; el Ordinario dispone de ≥195 días en cualquier año) llevan Sab 10-19, 2 Macabeos, Profetas Menores, Ezequiel y Daniel (≤ 3 044 palabras/día; un capítulo largo puede partirse en dos días). Las referencias de la Liturgia de las Horas para esas semanas están en `docs/oficio-lectura-semanas-22-34.md`.
+- **Navidad y Epifanía:** 8 días nuevos (`nav-epi-1..8`, del 30 de dic. al 6 de ene., siempre disponibles): Lc 2,21-52, Mt 1, Hch 6-7 (san Esteban), Judit y, el 6 de enero, Mt 2 (los Magos).
+- **Pasión y Resurrección:** solo los relatos evangélicos que prevé el original (Mt 26-27, Mc 14-15, Lc 22-23, Jn 18-19 en Cuaresma 5-6; Mt 28, Mc 16, Lc 24, Jn 20-21 en Pascua 1), en los días más livianos. No se leen los Evangelios completos (el original los excluye).
+- **Colosenses:** viernes de la semana 4, antes de Tito. **Rut:** se quitó de la 4.ª semana de Adviento (ya se lee en el Ordinario, semana 7).
 - **Salmo del día** (opcional, no cuenta en el progreso): los 150 salmos repartidos a lo largo del año litúrgico, 2-3 días cada uno.
-- Carga del plan completo: media ≈2 100 palabras/día (≈10 min a 200 pal/min, ≈14 a 150), máx. 4 277 (días originales de los PDF).
-- Pendientes: Marcos y Lucas (casi ausentes del plan) y los pasajes 1 Pe 2,18-20 y Hch 6-7.
+- Carga del plan completo: media ≈2 000 palabras/día (≈10 min a 200 pal/min, ≈13 a 150); máx. 4 277 (días originales de los PDF).

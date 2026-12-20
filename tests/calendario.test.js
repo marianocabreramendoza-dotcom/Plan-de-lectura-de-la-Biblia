@@ -31,8 +31,10 @@ assert.strictEqual(loc(2026, 12, 24).id, 'adv-24dic');
 assert.strictEqual(loc(2026, 12, 25).id, 'nav-25dic');
 assert.strictEqual(loc(2026, 12, 26).id, 'nav-ester-1');
 assert.strictEqual(loc(2026, 12, 29).id, 'nav-ester-4');
-assert.strictEqual(loc(2026, 12, 30).id, null);
-assert.strictEqual(loc(2027, 1, 6).id, null);
+assert.strictEqual(loc(2026, 12, 30).id, 'nav-epi-1');
+assert.strictEqual(loc(2027, 1, 1).id, 'nav-epi-3');
+assert.strictEqual(loc(2027, 1, 6).id, 'nav-epi-8');   // Epifanía
+assert.strictEqual(loc(2027, 1, 7).id, null);
 assert.strictEqual(loc(2027, 1, 11).id, 'ord-1-lun');
 assert.strictEqual(loc(2027, 1, 16).id, 'ord-1-sab');
 assert.strictEqual(loc(2027, 1, 17).id, 'ord-2-dom');

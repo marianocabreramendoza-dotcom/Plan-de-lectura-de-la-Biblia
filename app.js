@@ -52,16 +52,19 @@ const Calendario = (() => {
     if (D >= A1) {                                           // Adviento y Navidad (año civil y)
       if (D < nav - 1) {
         const k = D - A1, w = Math.floor(k / 7) + 1;
-        // el plan solo trae DOM–MIÉ en la 4.ª semana (pensado para años en que el 24 cae en jueves)
-        if (w === 4 && k % 7 > 3) return { id: null, motivo: 'adviento' };
+        // el plan solo trae DOM y MIÉ en la 4.ª semana (Rut se lee en el Ordinario; pensado para años en que el 24 cae en jueves)
+        if (w === 4 && (k % 7 > 3 || k % 7 === 1 || k % 7 === 2)) return { id: null, motivo: 'adviento' };
         return { id: `adv-${w}-${DIAS[k % 7]}` };
       }
       if (D === nav - 1) return { id: 'adv-24dic' };
       if (D === nav) return { id: 'nav-25dic' };
       if (D <= nav + 4) return { id: `nav-ester-${D - nav}` };
-      return { id: null, motivo: 'navidad' };
+      return { id: `nav-epi-${D - nav - 4}` };                // 30 y 31 de diciembre (nav-epi-1 y 2)
     }
-    if (D < ORD) return { id: null, motivo: 'navidad' };    // 1 enero … primer lunes tras la Epifanía
+    if (D < ORD) {                                           // 1 enero … primer lunes tras la Epifanía
+      const k = D - dn(y - 1, 12, 25) - 4;                   // 1 ene = nav-epi-3 … 6 ene (Epifanía) = nav-epi-8
+      return k <= 8 ? { id: `nav-epi-${k}` } : { id: null, motivo: 'navidad' };
+    }
     if (D < SEP) return { id: ctx.ord[D - ORD] || null, motivo: 'fin' };
     if (D < E) {                                             // Septuagésima → Sábado Santo (9 semanas)
       const k = D - SEP, w = Math.floor(k / 7);
@@ -406,9 +409,9 @@ if (typeof document !== 'undefined') (function () {
     const r = Calendario.localizar(dnum, S.ctx);
     if (r.id && S.dias[r.id]) return vistaDia(r.id, dnum);
     const msg = r.motivo === 'adviento'
-      ? 'La 4.ª semana de Adviento del plan solo incluye de domingo a miércoles, y el 24 de diciembre tiene su propia lectura; en este año esos días no tienen lectura asignada.'
+      ? 'La 4.ª semana de Adviento del plan solo incluye el domingo y el miércoles, y el 24 de diciembre tiene su propia lectura; en este año ese día no tiene lectura asignada.'
       : r.motivo === 'navidad'
-      ? 'Entre el 30 de diciembre y el comienzo del Tiempo Ordinario (el lunes posterior a la Epifanía) el plan no asigna lecturas.'
+      ? 'Entre el 7 de enero y el comienzo del Tiempo Ordinario (el lunes posterior a la Epifanía) el plan no asigna lecturas.'
       : 'Esta fecha queda fuera de las lecturas del plan (el documento termina antes de Adviento).';
     let sig = null;
     for (let k = 1; k < 120 && !sig; k++) { const q = Calendario.localizar(dnum + k, S.ctx); if (q.id && S.dias[q.id]) sig = { id: q.id, n: dnum + k }; }

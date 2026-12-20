@@ -8,9 +8,10 @@ ampliar_plan.py — Completa el plan con los libros que faltaban. Parte del plan
   2. Tiempo Ordinario: tras Sab 9 añade, en los 31 días libres (jueves de la semana 24 → sábado de la 28; el
      Ordinario dispone de ≥195 días en cualquier año), Sab 10-19, 2 Macabeos, Profetas Menores,
      Ezequiel y Daniel, repartidos por PALABRAS (carga pareja por día; se puede cortar un capítulo en dos días).
-  3b. Judit: 6 días de las semanas 14-23 del Ordinario (los más livianos), por palabras.
-  3. Evangelios: Mateo (13 días de Adviento 1-3, Septuagésima y Cuaresma + 1 de Semana Santa) y Juan (12 días
-     de Pascua 2-7 y Pentecostés), en los días MÁS livianos del plan y repartidos por palabras.
+  3. Relatos evangélicos que marca el plan original (no los Evangelios completos): infancia y Magos (Navidad/Epifanía),
+     Pasión (Cuaresma 5-6) y Resurrección (Pascua 1), en los días más livianos.
+  3a. Navidad: 8 días nuevos (nav-epi-1..8, 30 dic → 6 ene): Lc 2,21-52, Mt 1, Hch 6-7, Judit y, el 6 ene, Mt 2.
+  3b. Se quitan adv-4-lun/mar (Rut, ya está en el Ordinario).
   4. Colosenses: viernes de la semana 4, antes de Tito.
 Uso: python3 scripts/ampliar_plan.py /ruta/zip_descomprimido
 """
@@ -127,38 +128,74 @@ for i, (d, its) in enumerate(zip(libres, res)):
     d['items'] = its if i == 0 else ([nota] + its if i == 1 else its)
 print('cola: palabras totales', sum(x[3] for x in F), 'máx/día', M)
 
-# ---- 3. Evangelios dominicales (sobre los domingos menos cargados)
+# ---- 3. Relatos evangélicos que marca el plan original (infancia, Pasión, Resurrección), sin el resto de los Evangelios
 import palabras as PAL
 base = dict(PAL.dias())
 def semanas(archivo, rango):
     p = cargar(D('plan', archivo)); return p, [d for w in p['semanas'] if w['n'] in rango for d in w['dias']]
-def mas_livianos(dias_, n, ultimo=None):
-    """Los n días con menos palabras (orden cronológico); si se pide 'ultimo', el último es el más liviano de esa lista."""
+def mas_livianos(dias_, n):
+    """Los n días con menos palabras, en orden cronológico."""
     elegidos = sorted(dias_, key=lambda d: base[d['id']])[:n]
-    if ultimo:
-        elegidos = elegidos[:-1] + [min(ultimo, key=lambda d: base[d['id']])]
-    pos = {id(d): i for i, d in enumerate(dias_ + (ultimo or []))}
+    pos = {id(d): i for i, d in enumerate(dias_)}
     return sorted(elegidos, key=lambda d: pos[id(d)])
-# Solo días que existen en TODOS los años (la 4.ª semana de Adviento a veces la tapa el 24 de dic.)
-pa, da = semanas('01-adviento.json', {1, 2, 3})
-ps, ds = semanas('03-septuagesima.json', {1, 2, 3})
-pc, dc = semanas('04-cuaresma.json', {1, 2, 3, 4, 5, 6})
-pp, dp = semanas('05-pascua.json', {2, 3, 4, 5, 6, 7})
-pe, de = semanas('06-pentecostes.json', {1, 2})
-def asignar(libro, nombre, dias_, sec=True):
-    cs = caps(libro); Fv = flujo_cap(libro, cs, 1, max(int(k) for k in cs))
-    its_dias, M = armar_dias(Fv, [base[d['id']] for d in dias_])
-    for d, its in zip(dias_, its_dias):
-        if its: d['items'] += [{'libro': libro}] + ([{'sec': f'Evangelio · {nombre}'}] if sec else []) + [i for i in its if 'r' in i]
-    print(nombre, 'días', len(dias_), 'máx palabras', M)
-semana_santa = [d for d in dc if d['id'].startswith('cua-6-')]
-asignar('mt', 'Mateo', mas_livianos(da + ds + [d for d in dc if not d['id'].startswith('cua-6-')], 13, semana_santa))
-asignar('jn', 'Juan', mas_livianos(dp + de, 12))
-for f, p in [('01-adviento.json', pa), ('03-septuagesima.json', ps), ('04-cuaresma.json', pc), ('05-pascua.json', pp), ('06-pentecostes.json', pe)]:
-    guardar(D('plan', f), p)
 
-# ---- 3b. Judit en los días más livianos de las semanas 14-23 del Ordinario (junto a Tobías, Esdras y Macabeos)
-asignar('jdt', 'Judit', mas_livianos([d for w in plan['semanas'] if 14 <= w['n'] <= 23 for d in w['dias']], 6), sec=False)
+def rango(libro, cs, c1, v1, c2, v2, titulo):
+    """Flujo de versículos desde c1:v1 hasta c2:v2 con un título fijo."""
+    out = []
+    for c in range(c1, c2 + 1):
+        for n, t in cs[str(c)]:
+            k = int(''.join(ch for ch in n if ch.isdigit()))
+            if (c == c1 and k < v1) or (c == c2 and k > v2): continue
+            out.append((libro, str(c), n, pal(t), titulo, str(c)))
+    return out
+
+def con_secciones(its, nombres):
+    out = []
+    for i in its:
+        out.append(i)
+        if 'libro' in i and i['libro'] in nombres: out.append({'sec': nombres[i['libro']]})
+    return out
+
+# 3a. Navidad y Epifanía: tras nav-ester-4 quedan entre 8 y 14 días sin lectura; los 8 primeros (30 dic → 6 ene) son seguros.
+mt, lc, hch, jdt = caps('mt'), caps('lc'), caps('hch'), caps('jdt')
+Fn = (rango('lc', lc, 2, 21, 2, 52, 'Circuncisión, presentación en el Templo y niñez de Jesús')
+      + rango('mt', mt, 1, 1, 1, 25, 'Genealogía y nacimiento de Jesús, según Mateo')
+      + rango('hch', hch, 6, 1, 6, 15, 'Los siete diáconos; Esteban es arrestado')
+      + rango('hch', hch, 7, 1, 7, 60, 'Discurso y martirio de san Esteban')
+      + flujo_cap('jdt', jdt, 1, 16))
+F_magos = rango('mt', mt, 2, 1, 2, 12, 'La visita de los Magos (Epifanía)') + rango('mt', mt, 2, 13, 2, 23, 'Huida a Egipto y regreso a Nazaret')
+w_magos = sum(x[3] for x in F_magos)
+dias_n, Mn = armar_dias(Fn, [0] * 7 + [w_magos])
+magos, _ = armar_dias(F_magos, [0])
+dias_n[7] = magos[0] + dias_n[7]
+pn = cargar(D('plan', '02-navidad.json'))
+pn['semanas'].append({'n': 2, 'nombre': 'Octava de Navidad y Epifanía', 'dias': [
+    {'id': f'nav-epi-{i + 1}', 'dia': '', 'etiqueta': 'Epifanía del Señor' if i == 7 else f'Navidad ({i + 1}/8)', 'items': its}
+    for i, its in enumerate(dias_n)]})
+guardar(D('plan', '02-navidad.json'), pn)
+print('Navidad/Epifanía: máx palabras/día', Mn)
+
+# 3b. Rut ya se lee en el Ordinario (semana 7): se quitan los dos días duplicados de la 4.ª semana de Adviento.
+pa = cargar(D('plan', '01-adviento.json'))
+for w in pa['semanas']:
+    w['dias'] = [d for d in w['dias'] if d['id'] not in ('adv-4-lun', 'adv-4-mar')]
+guardar(D('plan', '01-adviento.json'), pa)
+
+# 3c. Pasión (días livianos de las dos últimas semanas de Cuaresma) y Resurrección (días livianos de la semana 1 de Pascua)
+mc, jn = caps('mc'), caps('jn')
+NOMBRES = {'mt': 'Mateo', 'mc': 'Marcos', 'lc': 'Lucas', 'jn': 'Juan'}
+def relato(par, dias_, etiqueta):
+    F = []
+    for lib, cs, c1, c2 in par: F += flujo_cap(lib, cs, c1, c2)
+    its, M = armar_dias(F, [base[d['id']] for d in dias_])
+    for d, i in zip(dias_, its):
+        if i: d['items'] += con_secciones(i, {k: f'{etiqueta} · según {v}' for k, v in NOMBRES.items()})
+    print(etiqueta, 'días', len(dias_), 'máx palabras', M)
+pc, dc = semanas('04-cuaresma.json', {5, 6})
+relato([('mt', mt, 26, 27), ('mc', mc, 14, 15), ('lc', lc, 22, 23), ('jn', jn, 18, 19)], mas_livianos(dc, 10), 'Relato de la Pasión')
+pp, dp = semanas('05-pascua.json', {1})
+relato([('mt', mt, 28, 28), ('mc', mc, 16, 16), ('lc', lc, 24, 24), ('jn', jn, 20, 21)], mas_livianos(dp, 5), 'Relato de la Resurrección')
+guardar(D('plan', '04-cuaresma.json'), pc); guardar(D('plan', '05-pascua.json'), pp)
 
 # ---- 4. Colosenses antes de Tito
 c = caps('col')
