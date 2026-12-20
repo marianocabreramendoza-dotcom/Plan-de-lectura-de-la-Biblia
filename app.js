@@ -330,7 +330,7 @@ if (typeof document !== 'undefined') (function () {
   const main = $('#contenido');
   function pintar(titulo, nodos, lit) {
     litActual = lit || litActual;
-    document.title = titulo ? `${titulo} · Ad Fontes` : 'Biblia en un año · Ad Fontes';
+    document.title = titulo ? `${titulo} · Ad Fontes` : 'Planes de lectura de la Biblia del Movimiento de Renovación Cultural Ad Fontes';
     main.replaceChildren(...nodos);
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
@@ -371,8 +371,8 @@ if (typeof document !== 'undefined') (function () {
     };
     pintar('', [h('header', { class: 'portada' },
       h('span', { class: 'logo', role: 'img', 'aria-label': 'Logo de Ad Fontes' }),
-      h('h1', { class: 'titulo' }, 'Biblia en un año'),
-      h('p', { class: 'movimiento' }, 'Movimiento Ad Fontes'),
+      h('h1', { class: 'titulo' }, 'Planes de lectura de la Biblia'),
+      h('p', { class: 'movimiento' }, 'Movimiento de Renovación Cultural Ad Fontes'),
       h('p', { class: 'lead' }, 'Cinco caminos para leer la Biblia: elige el que mejor se adapte a ti. Cada plan guarda su propio progreso.')),
       h('h2', { class: 'sub' }, 'Planes de lectura'),
       h('ol', { class: 'lista tiempos planes' }, S.planes.map(tarjeta))], 'ordinario');
