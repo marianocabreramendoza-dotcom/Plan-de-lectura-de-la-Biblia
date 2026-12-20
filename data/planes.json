@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "planes": [
+  {"id": "ninos", "nombre": "La Biblia para niños", "sub": "Plan 1", "desc": "Historias de la Biblia contadas para los más pequeños.", "estado": "proximamente"},
+  {"id": "aventura", "nombre": "La gran aventura", "sub": "Plan 2", "desc": "La historia de la salvación, de Adán a Pentecostés, como una sola gran aventura.", "estado": "proximamente"},
+  {"id": "iniciacion", "nombre": "Lectura de iniciación", "sub": "Plan 3", "desc": "Los textos más importantes de la Biblia, en orden histórico, con una oración bíblica para cada día. 365 días.", "archivo": "plan-iniciacion.json", "lead": "Selección de los textos más importantes de la Biblia en orden histórico. Cada día trae una oración bíblica (opcional) tomada de la misma Escritura. Si te retrasas, no abandones el proyecto: los últimos días del plan son de reserva para ponerte al día."},
+  {"id": "cronologico", "nombre": "Lectura cronológica", "sub": "Plan 4", "desc": "Toda la Biblia leída en el orden en que ocurrieron los hechos, del 1 de enero al 31 de diciembre.", "archivo": "plan-cronologico.json", "fechas": true, "lead": "Plan anual de lectura cronológica de la Biblia: cada día del año, una lectura. Los pasajes paralelos se leen juntos y los salmos se intercalan en el momento histórico en que fueron compuestos (numeración hebrea)."},
+  {"id": "oficio", "nombre": "Desde el corazón de la Iglesia", "sub": "Plan 5 · Oficio de lecturas", "desc": "Lectura siguiendo el año litúrgico: del primer domingo de Adviento al final del Tiempo Ordinario.", "archivo": "indice.json", "fechas": true, "lead": "Guía de lectura diaria siguiendo el año litúrgico: del primer domingo de Adviento al final del Tiempo Ordinario."}
+ ]
+}

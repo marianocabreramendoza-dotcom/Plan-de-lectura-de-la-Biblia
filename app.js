@@ -179,8 +179,8 @@ if (typeof document !== 'undefined') (function () {
   const FUENTES = [14, 16, 18, 20, 23];     // px del texto; la lectura larga agradece tamaños generosos
 
   /* ---------- estado ---------- */
-  const S = { tiempos: [], libros: {}, dias: {}, orden: [], ctx: { ord: [] }, mapa: {}, textos: {} };
-  let P = { hechos: {}, grupos: {}, ultimo: null, tema: 'auto', fs: 2, solo: false };
+  const S = { planes: [], plan: null, tiempos: [], libros: {}, dias: {}, orden: [], ordenes: {}, ctx: { ord: [] }, mapa: {}, textos: {} };
+  let P = { hechos: {}, grupos: {}, ultimo: null, tema: 'auto', fs: 2, solo: false, plan: 'oficio' };
 
   /* ---------- almacenamiento seguro ---------- */
   const mem = {};
@@ -232,23 +232,30 @@ if (typeof document !== 'undefined') (function () {
       for (const d of w.dias) {
         const grupos = []; let g = { libro: null, items: [] };
         for (const it of d.items) {
-          if (it.libro) { if (g.libro || g.items.length) grupos.push(g); g = { libro: it.libro, items: [] }; }
+          if (it.libro) { if (g.libro || g.items.length) grupos.push(g); g = { libro: it.libro, opt: !!it.opt, items: [] }; }
           else g.items.push(it);
         }
         if (g.libro || g.items.length) grupos.push(g);
         d.grupos = grupos;
-        d.leibles = grupos.filter(x => x.libro && x.items.some(i => i.r)).length;
-        d.tiempo = t; d.semana = w;
-        S.dias[d.id] = d; S.orden.push(d.id);
+        d.leibles = grupos.filter(x => x.libro && !x.opt && x.items.some(i => i.r)).length;
+        d.tiempo = t; d.semana = w; d.plan = t.plan;
+        S.dias[d.id] = d; S.orden.push(d.id); (S.ordenes[t.plan] = S.ordenes[t.plan] || []).push(d.id);
         if (t.id === 'ordinario') S.ctx.ord.push(d.id);
       }
     }
   }
 
   async function iniciar() {
-    const [idx, libs] = await Promise.all([json('data/indice.json'), json('data/libros.json')]);
+    const [idx, libs, pl] = await Promise.all([json('data/indice.json'), json('data/libros.json'), json('data/planes.json')]);
     for (const l of libs.libros) S.libros[l.id] = l;
-    S.tiempos = await Promise.all(idx.tiempos.map(t => json(`data/plan/${t.archivo.replace(/^.*\//, '')}`)));
+    S.planes = pl.planes;
+    const oficio = await Promise.all(idx.tiempos.map(t => json(`data/plan/${t.archivo.replace(/^.*\//, '')}`)));
+    oficio.forEach(t => { t.plan = 'oficio'; });
+    const otros = await Promise.all(S.planes.filter(p => p.archivo && p.id !== 'oficio').map(async p => {
+      const ts = (await json(`data/${p.archivo}`)).tiempos; ts.forEach(t => { t.plan = p.id; }); return ts;
+    }));
+    S.tiempos = [...otros.flat(), ...oficio];
+    S.planes.filter(p => p.archivo).forEach(p => { S.ordenes[p.id] = S.ordenes[p.id] || []; });
     S.tiempos.forEach(indexar);
     S.mapa = Calendario.mapaAnio(hoyDn(), S.ctx);
   }
@@ -273,7 +280,7 @@ if (typeof document !== 'undefined') (function () {
     const d = S.dias[id];
     const set = new Set(P.grupos[id] || []);
     v ? set.add(i) : set.delete(i);
-    const todos = d.grupos.every((g, k) => !g.libro || set.has(k));
+    const todos = d.grupos.every((g, k) => !g.libro || g.opt || set.has(k));
     if (set.size) P.grupos[id] = [...set]; else delete P.grupos[id];
     todos && set.size ? (P.hechos[id] = 1) : delete P.hechos[id];
     P.ultimo = id; guardar();
@@ -292,7 +299,7 @@ if (typeof document !== 'undefined') (function () {
   const fmtRef = (id, r) => `${abrev(id)} ${r.split(';').join('; ')}`;
 
   function resumenDia(d) {
-    return d.grupos.filter(g => g.libro).map(g => {
+    return d.grupos.filter(g => g.libro && !g.opt).map(g => {
       const rs = g.items.filter(i => i.r);
       if (!rs.length) return nombreLibro(g.libro);
       const a = Refs.inicio(rs[0].r), b = Refs.fin(rs[rs.length - 1].r);
@@ -307,8 +314,15 @@ if (typeof document !== 'undefined') (function () {
     if (d.id === 'nav-25dic') return 'Natividad del Señor';
     return d.dia || d.id;
   }
-  const fechaDe = id => (S.mapa[id] != null ? S.mapa[id] : null);
-  const tituloDia = d => `${cap1(etiquetaDia(d))} · ${d.semana.nombre}`;
+  const fechaDe = id => {
+    const m = /^cro-(\d\d)(\d\d)$/.exec(id);
+    if (m) return Calendario.dn(Calendario.anio(hoyDn()), +m[1], +m[2]);     // plan cronológico: día del calendario, del año en curso
+    return S.mapa[id] != null ? S.mapa[id] : null;
+  };
+  const tituloDia = d => `${cap1(etiquetaDia(d))} · ${d.plan === 'oficio' ? d.semana.nombre : d.tiempo.nombre}`;
+  const planDe = id => S.planes.find(p => p.id === id) || {};
+  const colorDe = t => COLOR[t.id] || '';
+  const raiz = id => [['Planes', '#/'], [planDe(id).nombre, `#/plan/${id}`]];
 
   /* ---------- plantilla común ---------- */
   const COLOR = { adviento: 'morado', navidad: 'dorado', septuagesima: 'morado', cuaresma: 'morado', pascua: 'dorado', pentecostes: 'rojo', ordinario: 'verde' };
@@ -324,14 +338,17 @@ if (typeof document !== 'undefined') (function () {
   }
 
   function actualizarChrome() {
-    const g = contar(S.orden.map(id => S.dias[id]));
+    const plan = S.plan || P.plan || 'oficio';
+    const g = contar((S.ordenes[plan] || []).map(id => S.dias[id]));
+    $('#menu-titulo').textContent = planDe(plan).nombre || 'Plan de lectura';
+    $('#ir-fecha').hidden = !planDe(plan).fechas;
     $('#prog-global i').style.width = g.pct + '%';
     $('#prog-global').setAttribute('aria-valuenow', g.pct);
     $('#prog-texto').textContent = `${g.c} de ${g.t} días · ${g.pct} %`;
     const ul = $('#lista-tiempos');
-    ul.replaceChildren(...S.tiempos.map(t => {
+    ul.replaceChildren(...S.tiempos.filter(t => t.plan === plan).map(t => {
       const c = contar(diasDe(t));
-      return h('li', { class: COLOR[t.id] }, h('a', { href: `#/tiempo/${t.id}` }, h('span', {}, h('span', { class: 'punto ' + COLOR[t.id] }), t.nombre), h('small', {}, `${c.pct} %`), barra(c.pct)));
+      return h('li', { class: colorDe(t) }, h('a', { href: `#/tiempo/${t.id}` }, h('span', {}, h('span', { class: 'punto ' + colorDe(t) }), t.nombre), h('small', {}, `${c.pct} %`), barra(c.pct)));
     }));
     document.documentElement.dataset.tema = P.tema;
     document.documentElement.dataset.lit = litActual;
@@ -342,35 +359,75 @@ if (typeof document !== 'undefined') (function () {
   const temaEfectivo = () => (P.tema === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : P.tema);
 
   /* ---------- vistas ---------- */
+  /* Portada: las tarjetas de los cinco planes de lectura */
   function vistaInicio() {
-    const hoy = Calendario.localizar(hoyDn(), S.ctx);
-    const tHoy = hoy.id && S.dias[hoy.id] ? S.dias[hoy.id].tiempo : null;
-    const nodos = [h('header', { class: 'portada' },
+    S.plan = null;
+    const tarjeta = p => {
+      const listo = !!p.archivo, c = listo ? contar((S.ordenes[p.id] || []).map(id => S.dias[id])) : null;
+      const cuerpo = [h('span', { class: 'sub-plan' }, p.sub), h('span', { class: 'nom' }, p.nombre), h('span', { class: 'meta' }, p.desc),
+        listo ? h('span', { class: 'meta' }, `${c.c}/${c.t} días · ${c.pct} %`) : h('span', { class: 'insignia' }, 'Próximamente'),
+        listo ? barra(c.pct) : null];
+      return h('li', { class: listo ? '' : 'proximamente' }, listo ? h('a', { href: `#/plan/${p.id}` }, cuerpo) : h('div', { class: 'tarjeta-off', 'aria-disabled': 'true' }, cuerpo));
+    };
+    pintar('', [h('header', { class: 'portada' },
       h('span', { class: 'logo', role: 'img', 'aria-label': 'Logo de Ad Fontes' }),
       h('h1', { class: 'titulo' }, 'Biblia en un año'),
       h('p', { class: 'movimiento' }, 'Movimiento Ad Fontes'),
-      h('p', { class: 'lead' }, 'Guía de lectura diaria siguiendo el año litúrgico: del primer domingo de Adviento al final del Tiempo Ordinario.'),
-      tHoy ? h('p', { class: 'tiempo-actual' }, h('span', { class: 'punto' }), `Estamos en ${tHoy.nombre} · color litúrgico: ${COLOR[tHoy.id]}`) : null)];
-    const acc = h('div', { class: 'acciones' });
-    if (hoy.id) acc.append(h('a', { class: 'btn primario', href: '#/hoy' }, 'Leer hoy', h('small', {}, resumenDia(S.dias[hoy.id]))));
-    if (P.ultimo && S.dias[P.ultimo]) acc.append(h('a', { class: 'btn', href: `#/dia/${P.ultimo}` }, 'Continuar donde lo dejé', h('small', {}, tituloDia(S.dias[P.ultimo]))));
-    nodos.push(acc, h('h2', { class: 'sub' }, 'Tiempos litúrgicos'), listaTiempos());
-    pintar('', nodos, tHoy ? tHoy.id : 'ordinario');
+      h('p', { class: 'lead' }, 'Cinco caminos para leer la Biblia: elige el que mejor se adapte a ti. Cada plan guarda su propio progreso.')),
+      h('h2', { class: 'sub' }, 'Planes de lectura'),
+      h('ol', { class: 'lista tiempos planes' }, S.planes.map(tarjeta))], 'ordinario');
   }
 
-  function listaTiempos() {
-    return h('ol', { class: 'lista tiempos' }, S.tiempos.map(t => {
+  /* «Hoy» de cada plan: liturgia (plan 5), día del calendario (plan 4) o primer día pendiente (plan 3) */
+  function hoyDe(plan) {
+    if (plan === 'oficio') { const r = Calendario.localizar(hoyDn(), S.ctx); return r.id && S.dias[r.id] ? r.id : null; }
+    if (plan === 'cronologico') {
+      const [y, m, d] = iso(hoyDn()).split('-').map(Number);
+      const id = `cro-${String(m).padStart(2, '0')}${String(m === 2 && d === 29 ? 28 : d).padStart(2, '0')}`;
+      return S.dias[id] ? id : null;
+    }
+    const orden = S.ordenes[plan] || [];
+    return orden.find(id => contable(S.dias[id]) && !hecho(id)) || null;
+  }
+
+  function vistaPlan(id) {
+    const p = S.planes.find(x => x.id === id);
+    if (!p) return vistaNoEncontrada();
+    S.plan = id; P.plan = id; guardar();
+    if (!p.archivo) {
+      return pintar(p.nombre, [migas([['Planes', '#/'], [p.nombre]]), h('h1', { class: 'titulo' }, p.nombre),
+        h('p', { class: 'lead' }, p.desc), h('p', {}, 'Este plan estará disponible próximamente. ', h('a', { href: '#/' }, 'Volver a los planes'), '.')], 'ordinario');
+    }
+    const hoy = id === 'oficio' ? Calendario.localizar(hoyDn(), S.ctx) : null;
+    const tHoy = hoy && hoy.id && S.dias[hoy.id] ? S.dias[hoy.id].tiempo : null;
+    const nodos = [migas([['Planes', '#/'], [p.nombre]]), h('header', { class: 'portada' },
+      h('span', { class: 'logo', role: 'img', 'aria-label': 'Logo de Ad Fontes' }),
+      h('h1', { class: 'titulo' }, p.nombre),
+      h('p', { class: 'movimiento' }, 'Movimiento Ad Fontes'),
+      h('p', { class: 'lead' }, p.lead || p.desc),
+      tHoy ? h('p', { class: 'tiempo-actual' }, h('span', { class: 'punto' }), `Estamos en ${tHoy.nombre} · color litúrgico: ${COLOR[tHoy.id]}`) : null)];
+    const acc = h('div', { class: 'acciones' });
+    const hid = hoyDe(id);
+    if (hid) acc.append(h('a', { class: 'btn primario', href: id === 'iniciacion' ? `#/dia/${hid}` : '#/hoy' }, id === 'iniciacion' ? 'Seguir con el siguiente día' : 'Leer hoy', h('small', {}, resumenDia(S.dias[hid]))));
+    if (P.ultimo && S.dias[P.ultimo] && S.dias[P.ultimo].plan === id) acc.append(h('a', { class: 'btn', href: `#/dia/${P.ultimo}` }, 'Continuar donde lo dejé', h('small', {}, tituloDia(S.dias[P.ultimo]))));
+    nodos.push(acc, h('h2', { class: 'sub' }, id === 'oficio' ? 'Tiempos litúrgicos' : id === 'cronologico' ? 'Meses' : 'Alianzas'), listaTiempos(id));
+    pintar(p.nombre, nodos, tHoy ? tHoy.id : 'ordinario');
+  }
+
+  function listaTiempos(plan) {
+    return h('ol', { class: 'lista tiempos' }, S.tiempos.filter(t => t.plan === plan).map(t => {
       const c = contar(diasDe(t));
-      return h('li', { class: COLOR[t.id] }, h('a', { href: `#/tiempo/${t.id}` },
-        h('span', { class: 'nom' }, h('span', { class: 'punto ' + COLOR[t.id] }), t.nombre), h('span', { class: 'meta' }, `${t.semanas.length} ${t.semanas.length === 1 ? 'semana' : 'semanas'} · ${c.c}/${c.t} días`), barra(c.pct)));
+      return h('li', { class: colorDe(t) }, h('a', { href: `#/tiempo/${t.id}` },
+        h('span', { class: 'nom' }, h('span', { class: 'punto ' + colorDe(t) }), t.nombre), h('span', { class: 'meta' }, `${t.semanas.length} ${t.semanas.length === 1 ? 'semana' : 'semanas'} · ${c.c}/${c.t} días`), barra(c.pct)));
     }));
   }
 
   function vistaTiempo(id) {
     const t = S.tiempos.find(x => x.id === id);
     if (!t) return vistaNoEncontrada();
+    S.plan = t.plan; P.plan = t.plan;
     pintar(t.nombre, [
-      migas([['Inicio', '#/'], [t.nombre]]),
+      migas([...raiz(t.plan), [t.nombre]]),
       h('h1', { class: 'titulo' }, t.nombre),
       h('ol', { class: 'lista semanas' }, t.semanas.map(w => {
         const c = contar(w.dias);
@@ -383,8 +440,9 @@ if (typeof document !== 'undefined') (function () {
   function vistaSemana(tid, n) {
     const t = S.tiempos.find(x => x.id === tid), w = t && t.semanas.find(x => x.n === +n);
     if (!w) return vistaNoEncontrada();
+    S.plan = t.plan; P.plan = t.plan;
     pintar(w.nombre, [
-      migas([['Inicio', '#/'], [t.nombre, `#/tiempo/${t.id}`], [w.nombre]]),
+      migas([...raiz(t.plan), [t.nombre, `#/tiempo/${t.id}`], [w.nombre]]),
       h('h1', { class: 'titulo' }, w.nombre),
       h('ol', { class: 'lista dias' }, w.dias.map(d => {
         const f = fechaDe(d.id);
@@ -406,6 +464,7 @@ if (typeof document !== 'undefined') (function () {
   }
 
   function vistaFecha(dnum) {
+    S.plan = 'oficio'; P.plan = 'oficio';
     const r = Calendario.localizar(dnum, S.ctx);
     if (r.id && S.dias[r.id]) return vistaDia(r.id, dnum);
     const msg = r.motivo === 'adviento'
@@ -425,22 +484,23 @@ if (typeof document !== 'undefined') (function () {
     ]);
   }
 
-  function vecino(id, paso) { const i = S.orden.indexOf(id); return S.orden[i + paso] || null; }
+  function vecino(id, paso) { const o = S.ordenes[(S.dias[id] || {}).plan] || []; const i = o.indexOf(id); return o[i + paso] || null; }
 
   async function vistaDia(id, fechaForzada) {
     const d = S.dias[id];
     if (!d) return vistaNoEncontrada();
+    S.plan = d.plan; P.plan = d.plan;
     const f = fechaForzada != null ? fechaForzada : fechaDe(id);
     const ant = vecino(id, -1), sig = vecino(id, 1);
     const cabecera = h('header', { class: 'cab-dia' },
-      migas([['Inicio', '#/'], [d.tiempo.nombre, `#/tiempo/${d.tiempo.id}`], [d.semana.nombre, `#/semana/${d.tiempo.id}/${d.semana.n}`]]),
+      migas([...raiz(d.plan), [d.tiempo.nombre, `#/tiempo/${d.tiempo.id}`], [d.semana.nombre, `#/semana/${d.tiempo.id}/${d.semana.n}`]]),
       h('p', { class: 'fecha' }, f != null ? cap1(fmtLargo.format(Calendario.aFecha(f))) : cap1(etiquetaDia(d))),
       h('h1', { class: 'titulo' }, resumenDia(d) || cap1(etiquetaDia(d))),
-      h('p', { class: 'sup' }, `${d.semana.nombre}${f != null ? ' · ' + cap1(etiquetaDia(d)) : ''}`));
+      h('p', { class: 'sup' }, d.plan === 'oficio' ? `${d.semana.nombre}${f != null ? ' · ' + cap1(etiquetaDia(d)) : ''}` : `${d.tiempo.nombre} · ${d.semana.nombre}`));
     const cuerpo = h('div', { class: 'cuerpo' });
     const marca = h('div', { class: 'pie-dia' });
-    const salmo = f != null && S.libros.sal ? salmoDelDia(f) : null;
-    pintar(tituloDia(d), [cabecera, cuerpo, salmo, marca, navDias(ant, sig)], d.tiempo.id);
+    const salmo = f != null && d.plan === 'oficio' && S.libros.sal ? salmoDelDia(f) : null;
+    pintar(tituloDia(d), [cabecera, cuerpo, salmo, marca, navDias(ant, sig)], d.plan === 'oficio' ? d.tiempo.id : 'ordinario');
     P.ultimo = id; guardar();
 
     d.grupos.forEach((g, gi) => cuerpo.append(grupoNodo(d, g, gi)));
@@ -483,7 +543,7 @@ if (typeof document !== 'undefined') (function () {
     if (g.libro) {
       const marcado = (P.grupos[d.id] || []).includes(gi);
       sec.append(h('div', { class: 'libro-cab' },
-        h('h2', {}, nombreLibro(g.libro)),
+        h('h2', {}, g.opt ? `Oración bíblica · ${nombreLibro(g.libro)}` : nombreLibro(g.libro)),
         contable(d) ? h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: marcado, onchange: e => { marcarGrupo(d.id, gi, e.target.checked); actualizarChrome(); refrescarBoton(d.id); } }),
           h('span', {}, 'Leído')) : null));
@@ -537,9 +597,12 @@ if (typeof document !== 'undefined') (function () {
     cerrarMenu();
     switch (p[0]) {
       case undefined: return vistaInicio();
+      case 'plan': return vistaPlan(p[1]);
       case 'hoy': {
-        const r = Calendario.localizar(hoyDn(), S.ctx);
-        return r.id && S.dias[r.id] ? vistaDia(r.id, hoyDn()) : vistaFecha(hoyDn());
+        const plan = P.plan || 'oficio';
+        if (plan === 'oficio') { const r = Calendario.localizar(hoyDn(), S.ctx); return r.id && S.dias[r.id] ? vistaDia(r.id, hoyDn()) : vistaFecha(hoyDn()); }
+        const id = hoyDe(plan);
+        return id ? vistaDia(id, plan === 'cronologico' ? hoyDn() : null) : vistaPlan(plan);
       }
       case 'dia': return vistaDia(p[1]);
       case 'semana': return vistaSemana(p[1], p[2]);
@@ -547,6 +610,10 @@ if (typeof document !== 'undefined') (function () {
       case 'fecha': {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(p[1] || '')) return vistaNoEncontrada();
         const [y, m, d] = p[1].split('-').map(Number);
+        if ((P.plan || 'oficio') === 'cronologico') {
+          const id = `cro-${String(m).padStart(2, '0')}${String(m === 2 && d === 29 ? 28 : d).padStart(2, '0')}`;
+          return S.dias[id] ? vistaDia(id, Calendario.dn(y, m, d)) : vistaNoEncontrada();
+        }
         return vistaFecha(Calendario.dn(y, m, d));
       }
       default: return vistaNoEncontrada();

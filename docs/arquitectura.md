@@ -31,3 +31,6 @@ Versículos partidos entre dos lecturas se muestran completos con una marca punt
 - **Colosenses:** viernes de la semana 4, antes de Tito. **Rut:** se quitó de la 4.ª semana de Adviento (ya se lee en el Ordinario, semana 7).
 - **Salmo del día** (opcional, no cuenta en el progreso): los 150 salmos repartidos a lo largo del año litúrgico, 2-3 días cada uno.
 - Carga del plan completo: media ≈2 000 palabras/día (≈10 min a 200 pal/min, ≈13 a 150); máx. 4 277 (días originales de los PDF).
+
+## Varios planes
+`data/planes.json` define los planes. `app.js` carga el plan litúrgico (`data/plan/*.json`, descrito arriba) y los planes `data/plan-*.json` (misma estructura tiempos → semanas → días → items). Cada tiempo recibe `t.plan`, cada día `d.plan`; `S.ordenes[plan]` da el orden de lectura de cada plan (flechas, progreso global y menú son por plan). Rutas nuevas: `#/plan/<id>`; `#/hoy` y `#/fecha/…` usan el último plan visitado (`P.plan`). Un grupo `{libro, opt:true}` es opcional: no cuenta para marcar el día. Ver `docs/planes.md`.

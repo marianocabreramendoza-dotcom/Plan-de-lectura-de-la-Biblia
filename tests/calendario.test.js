@@ -84,4 +84,27 @@ assert.strictEqual(Refs.inicio('1:1-3;5:2-9'), '1:1'); assert.strictEqual(Refs.f
 // todas las referencias del plan se pueden interpretar
 let n = 0;
 for (const d of Object.values(dias)) for (const it of d.items) if (it.r) for (const rg of it.r.split(';')) { assert.ok(Refs.parse(rg), `ref no válida: ${d.id} ${rg}`); n++; }
+
+// planes 3 (iniciación) y 4 (cronológico): todas las referencias son válidas, existen en el texto y los ids son únicos
+const ids = new Set(Object.keys(dias)); const sinTexto = [];
+for (const [archivo, cuantos] of [['plan-iniciacion.json', 360], ['plan-cronologico.json', 365]]) {
+  const plan = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', archivo)));
+  let nd = 0, lib = null;
+  for (const t of plan.tiempos) for (const w of t.semanas) for (const d of w.dias) {
+    assert.ok(!ids.has(d.id), `id repetido: ${d.id}`); ids.add(d.id); nd++; lib = null;
+    for (const it of d.items) {
+      if (it.libro) { lib = it.libro; continue; }
+      if (!it.r) continue;
+      const caps = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'biblia', lib + '.json'))).caps;
+      for (const rg of it.r.split(';')) {
+        assert.ok(Refs.parse(rg), `ref no válida: ${d.id} ${lib} ${rg}`);
+        for (const e of Refs.equivalencias(lib, rg)) if (!Refs.versos(caps, e).versos.length) sinTexto.push(`${d.id} ${lib} ${e}`);
+        n++;
+      }
+    }
+  }
+  assert.strictEqual(nd, cuantos, `${archivo}: días`);
+}
+assert.deepStrictEqual(sinTexto, [], 'pasajes sin texto en los planes 3 y 4');
+assert.ok(ids.has('cro-0101') && ids.has('cro-1231') && ids.has('ini-001') && ids.has('ini-356'));
 console.log(`OK — calendario (2024–2060) y ${n} referencias del plan.`);
