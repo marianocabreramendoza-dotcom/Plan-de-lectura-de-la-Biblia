@@ -170,7 +170,7 @@ def verif(n, lib, ref, tipo):
 resultado = {}
 for n in sorted(dias):
     d = dias[n]
-    if not d['p'] and not d['o'] and not d['tp']:
+    if not d['p'] and not d['tp']:
         resultado[n] = dict(n=n, vacio=True, pend=d['pend']); continue
     try: psg, par = refs_pasaje(n, d['libro'], d['p'])
     except Exception as e: problemas.append((n, 'pasaje', d['libro'], d['p'], repr(e))); psg, par = [], None

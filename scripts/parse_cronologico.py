@@ -15,7 +15,7 @@ FIX = [('Job 32-24', 'Job 32-34'), ('Samo 116', 'Salmo 116'), ('Salmo78:1-72', '
        ('Levítico1-4', 'Levítico 1-4'), ('Levítico5-7', 'Levítico 5-7'), ('Levítico8-10', 'Levítico 8-10'), ('Números1-2', 'Números 1-2'),
        ('Números7', 'Números 7'), ('Números8-10', 'Números 8-10'), ('Deuteronomio 15-18', 'Deuteronomio 15-18'),
        ('1 Reyes 15:33-34; 15:16; 15:32; 15:17:22', '1 Reyes 15:33-34; 15:16; 15:17-22'),
-       ('1 Crónicas 29:63-30', '1 Crónicas 29:26-30'), ('2 Juan 1-14', None), ('Génesis 25:5-6', 'Génesis 25:5-6'),
+       ('1 Crónicas 29:63-30', '1 Crónicas 29:26-30'), ('2 Juan 1-14', '3 Juan 1-14'), ('Génesis 25:5-6', 'Génesis 25:5-6'),
        ('Proverbios 19.1-21:31', 'Proverbios 19:1-21:31'), ('1 Reyes 15:9:11', '1 Reyes 15:9-11'), ('1 Reyes 9:15-16; 20-23', '1 Reyes 9:15-16; 9:20-23'),
        ('2 Crónicas 16:1-21', '2 Crónicas 26:1-23'),
        # numeración protestante del PDF → numeración del texto de Vatican.va
