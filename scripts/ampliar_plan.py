@@ -11,7 +11,7 @@ ampliar_plan.py — Completa el plan con los libros que faltaban. Parte del plan
   3. Relatos evangélicos que marca el plan original (no los Evangelios completos): infancia y Magos (Navidad/Epifanía),
      Pasión (Cuaresma 5-6) y Resurrección (Pascua 1), en los días más livianos.
   3a. Navidad: 8 días nuevos (nav-epi-1..8, 30 dic → 6 ene): Lc 2,21-52, Mt 1, Hch 6-7, Judit y, el 6 ene, Mt 2.
-  3b. Se quitan adv-4-lun/mar (Rut, ya está en el Ordinario).
+  3b. (Revertido) adv-4-lun/mar con Rut se conservan: corresponde al Adviento.
   4. Colosenses: viernes de la semana 4, antes de Tito.
 Uso: python3 scripts/ampliar_plan.py /ruta/zip_descomprimido
 """
@@ -178,7 +178,7 @@ print('Navidad/Epifanía: máx palabras/día', Mn)
 # 3b. Rut ya se lee en el Ordinario (semana 7): se quitan los dos días duplicados de la 4.ª semana de Adviento.
 pa = cargar(D('plan', '01-adviento.json'))
 for w in pa['semanas']:
-    w['dias'] = [d for d in w['dias'] if d['id'] not in ('adv-4-lun', 'adv-4-mar')]
+    pass  # se conservan adv-4-lun/mar (Rut)
 guardar(D('plan', '01-adviento.json'), pa)
 
 # 3c. Pasión (días livianos de las dos últimas semanas de Cuaresma) y Resurrección (días livianos de la semana 1 de Pascua)

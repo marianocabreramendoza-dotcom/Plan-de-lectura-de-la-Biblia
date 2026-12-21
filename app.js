@@ -53,7 +53,7 @@ const Calendario = (() => {
       if (D < nav - 1) {
         const k = D - A1, w = Math.floor(k / 7) + 1;
         // el plan solo trae DOM y MIÉ en la 4.ª semana (Rut se lee en el Ordinario; pensado para años en que el 24 cae en jueves)
-        if (w === 4 && (k % 7 > 3 || k % 7 === 1 || k % 7 === 2)) return { id: null, motivo: 'adviento' };
+        if (w === 4 && k % 7 > 3) return { id: null, motivo: 'adviento' };
         return { id: `adv-${w}-${DIAS[k % 7]}` };
       }
       if (D === nav - 1) return { id: 'adv-24dic' };
@@ -468,7 +468,7 @@ if (typeof document !== 'undefined') (function () {
     const r = Calendario.localizar(dnum, S.ctx);
     if (r.id && S.dias[r.id]) return vistaDia(r.id, dnum);
     const msg = r.motivo === 'adviento'
-      ? 'La 4.ª semana de Adviento del plan solo incluye el domingo y el miércoles, y el 24 de diciembre tiene su propia lectura; en este año ese día no tiene lectura asignada.'
+      ? 'La 4.ª semana de Adviento del plan llega hasta el miércoles, y el 24 de diciembre tiene su propia lectura; en este año ese día no tiene lectura asignada.'
       : r.motivo === 'navidad'
       ? 'Entre el 7 de enero y el comienzo del Tiempo Ordinario (el lunes posterior a la Epifanía) el plan no asigna lecturas.'
       : 'Esta fecha queda fuera de las lecturas del plan (el documento termina antes de Adviento).';
