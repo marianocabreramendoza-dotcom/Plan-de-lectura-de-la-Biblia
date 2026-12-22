@@ -321,6 +321,7 @@ if (typeof document !== 'undefined') (function () {
     return S.mapa[id] != null ? S.mapa[id] : null;
   };
   const tituloDia = d => `${cap1(etiquetaDia(d))} · ${d.plan === 'oficio' ? d.semana.nombre : d.tiempo.nombre}`;
+  const uni = plan => (plan === 'ninos' ? ['relatos', 'relato', 'Relato'] : ['días', 'día', 'Día']);
   const planDe = id => S.planes.find(p => p.id === id) || {};
   const colorDe = t => COLOR[t.id] || '';
   const raiz = id => [['Planes', '#/'], [planDe(id).nombre, `#/plan/${id}`]];
@@ -345,7 +346,7 @@ if (typeof document !== 'undefined') (function () {
     $('#ir-fecha').hidden = !planDe(plan).fechas;
     $('#prog-global i').style.width = g.pct + '%';
     $('#prog-global').setAttribute('aria-valuenow', g.pct);
-    $('#prog-texto').textContent = `${g.c} de ${g.t} días · ${g.pct} %`;
+    $('#prog-texto').textContent = `${g.c} de ${g.t} ${uni(plan)[0]} · ${g.pct} %`;
     const ul = $('#lista-tiempos');
     ul.replaceChildren(...S.tiempos.filter(t => t.plan === plan).map(t => {
       const c = contar(diasDe(t));
@@ -366,7 +367,7 @@ if (typeof document !== 'undefined') (function () {
     const tarjeta = p => {
       const listo = !!p.archivo, c = listo ? contar((S.ordenes[p.id] || []).map(id => S.dias[id])) : null;
       const cuerpo = [h('span', { class: 'sub-plan' }, p.sub), h('span', { class: 'nom' }, p.nombre), h('span', { class: 'meta' }, p.desc),
-        listo ? h('span', { class: 'meta' }, `${c.c}/${c.t} días · ${c.pct} %`) : h('span', { class: 'insignia' }, 'Próximamente'),
+        listo ? h('span', { class: 'meta' }, `${c.c}/${c.t} ${uni(p.id)[0]} · ${c.pct} %`) : h('span', { class: 'insignia' }, 'Próximamente'),
         listo ? barra(c.pct) : null];
       return h('li', { class: listo ? '' : 'proximamente' }, listo ? h('a', { href: `#/plan/${p.id}` }, cuerpo) : h('div', { class: 'tarjeta-off', 'aria-disabled': 'true' }, cuerpo));
     };
@@ -419,7 +420,7 @@ if (typeof document !== 'undefined') (function () {
     return h('ol', { class: 'lista tiempos' }, S.tiempos.filter(t => t.plan === plan).map(t => {
       const c = contar(diasDe(t));
       return h('li', { class: colorDe(t) }, h('a', { href: `#/tiempo/${t.id}` },
-        h('span', { class: 'nom' }, h('span', { class: 'punto ' + colorDe(t) }), t.nombre), h('span', { class: 'meta' }, `${t.semanas.length} ${t.semanas.length === 1 ? 'semana' : 'semanas'} · ${c.c}/${c.t} días`), barra(c.pct)));
+        h('span', { class: 'nom' }, h('span', { class: 'punto ' + colorDe(t) }), t.nombre), h('span', { class: 'meta' }, `${t.semanas.length} ${t.plan === 'ninos' ? (t.semanas.length === 1 ? 'apartado' : 'apartados') : (t.semanas.length === 1 ? 'semana' : 'semanas')} · ${c.c}/${c.t} ${uni(t.plan)[0]}`), barra(c.pct)));
     }));
   }
 
@@ -433,7 +434,7 @@ if (typeof document !== 'undefined') (function () {
       h('ol', { class: 'lista semanas' }, t.semanas.map(w => {
         const c = contar(w.dias);
         return h('li', {}, h('a', { href: `#/semana/${t.id}/${w.n}` },
-          h('span', { class: 'nom' }, w.nombre), h('span', { class: 'meta' }, `${c.c}/${c.t} días`), barra(c.pct)));
+          h('span', { class: 'nom' }, w.nombre), h('span', { class: 'meta' }, `${c.c}/${c.t} ${uni(t.plan)[0]}`), barra(c.pct)));
       }))
     ], t.id);
   }
@@ -495,7 +496,7 @@ if (typeof document !== 'undefined') (function () {
     const ant = vecino(id, -1), sig = vecino(id, 1);
     const cabecera = h('header', { class: 'cab-dia' },
       migas([...raiz(d.plan), [d.tiempo.nombre, `#/tiempo/${d.tiempo.id}`], [d.semana.nombre, `#/semana/${d.tiempo.id}/${d.semana.n}`]]),
-      h('p', { class: 'fecha' }, d.plan === 'ninos' ? d.dia : f != null ? cap1(fmtLargo.format(Calendario.aFecha(f))) : cap1(etiquetaDia(d))),
+      d.plan === 'ninos' ? null : h('p', { class: 'fecha' }, f != null ? cap1(fmtLargo.format(Calendario.aFecha(f))) : cap1(etiquetaDia(d))),
       h('h1', { class: 'titulo' }, d.plan === 'ninos' ? etiquetaDia(d) : resumenDia(d) || cap1(etiquetaDia(d))),
       h('p', { class: 'sup' }, d.plan === 'oficio' ? `${d.semana.nombre}${f != null ? ' · ' + cap1(etiquetaDia(d)) : ''}` : `${d.tiempo.nombre} · ${d.semana.nombre}${d.plan === 'ninos' && d.resumen ? ' · ' + d.resumen : ''}`));
     const cuerpo = h('div', { class: 'cuerpo' });
@@ -508,8 +509,8 @@ if (typeof document !== 'undefined') (function () {
     const redib = () => {
       const bt = h('button', { class: 'btn grande' + (hecho(id) ? ' hecho' : ''), type: 'button', 'aria-pressed': hecho(id),
         onclick: () => { marcarDia(id, !hecho(id)); vistaDia(id, fechaForzada); } },
-      hecho(id) ? '✓ Día leído (deshacer)' : 'Marcar el día como leído');
-      marca.replaceChildren(contable(d) ? bt : h('p', { class: 'nota' }, 'Este día contiene solo notas explicativas.'));
+      hecho(id) ? `✓ ${uni(d.plan)[2]} leído (deshacer)` : `Marcar el ${uni(d.plan)[1]} como leído`);
+      marca.replaceChildren(contable(d) ? bt : h('p', { class: 'nota' }, d.plan === 'ninos' ? 'Este relato aún no está incluido.' : 'Este día contiene solo notas explicativas.'));
     };
     redib();
   }
@@ -541,7 +542,7 @@ if (typeof document !== 'undefined') (function () {
 
   function grupoNodo(d, g, gi) {
     const sec = h('section', { class: 'libro' });
-    if (g.libro) {
+    if (g.libro && g.libro !== 'cuento') {
       const marcado = (P.grupos[d.id] || []).includes(gi);
       sec.append(h('div', { class: 'libro-cab' },
         h('h2', {}, g.opt ? `Oración bíblica · ${nombreLibro(g.libro)}` : g.libro === 'cuento' ? 'Relato' : nombreLibro(g.libro)),
@@ -564,7 +565,7 @@ if (typeof document !== 'undefined') (function () {
     if (!b) return;
     b.classList.toggle('hecho', hecho(id));
     b.setAttribute('aria-pressed', hecho(id));
-    b.textContent = hecho(id) ? '✓ Día leído (deshacer)' : 'Marcar el día como leído';
+    const u = uni((S.dias[id] || {}).plan); b.textContent = hecho(id) ? `✓ ${u[2]} leído (deshacer)` : `Marcar el ${u[1]} como leído`;
   }
 
   function sinTexto(libro) {
