@@ -4,7 +4,7 @@ La portada (`#/`) muestra cinco tarjetas. Cada plan guarda su propio progreso (l
 
 | # | Plan | Estado | Fuente | Datos |
 |---|------|--------|--------|-------|
-| 1 | La Biblia para niños | Próximamente | — | — |
+| 1 | La Biblia para niños | En construcción (70 relatos, con partes marcadas «Falta agregar») | DOCX «Antiguo y Nuevo Testamento» | `data/plan-ninos.json` |
 | 2 | La gran aventura | Próximamente | — | — |
 | 3 | Lectura de iniciación | Listo (351 días de lectura + 9 de reserva) | PDF «Plan inicial de lectura de la Biblia en un año» | `data/plan-iniciacion.json` |
 | 4 | Lectura cronológica | Listo (365 días, uno por fecha) | PDF «Plan anual de lectura cronológica de la Biblia» | `data/plan-cronologico.json` |
@@ -20,6 +20,10 @@ python3 scripts/parse_cronologico.py <Plan_de_lectura_cronologica.pdf>   # → d
 python3 scripts/palabras_planes.py                                        # carga de lectura (palabras/minutos)
 node tests/calendario.test.js                                             # todas las referencias existen en el texto
 ```
+
+## Plan 1 · La Biblia para niños
+`python3 scripts/parse_ninos.py <Antiguo_y_Nuevo_Testamento.docx>` → `data/plan-ninos.json`. Un tiempo por Testamento, una semana por apartado del libro y un «día» por relato (28 del AT + «Continuación de la historia» y 42 del NT). El texto es el del documento, sin cambios (salvo quitar tres párrafos repetidos en el relato 4).
+Lo que falta se muestra en un recuadro **«Falta agregar»**: final del relato 4 (diluvio: lluvia, paloma, arco iris), final del 34, relatos 35 y 36 (del 36 solo hay el final), final del 42 y todo lo que sigue (queda un fragmento de Hch 2, «Pedro habla en Pentecostés»). Al pasar el documento completo, basta volver a correr el script. Errata corregida: «Lc 21» → Lc 2 (relato NT 5).
 
 ## Plan 3 · Iniciación
 * Un tiempo por **alianza** (matrimonio, familia, tribu, nación, reino nacional, reino mundial/Iglesia) + «Días de reserva»; semanas de 7 días.

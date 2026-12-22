@@ -237,7 +237,7 @@ if (typeof document !== 'undefined') (function () {
         }
         if (g.libro || g.items.length) grupos.push(g);
         d.grupos = grupos;
-        d.leibles = grupos.filter(x => x.libro && !x.opt && x.items.some(i => i.r)).length;
+        d.leibles = grupos.filter(x => x.libro && !x.opt && x.items.some(i => i.r || i.p)).length;
         d.tiempo = t; d.semana = w; d.plan = t.plan;
         S.dias[d.id] = d; S.orden.push(d.id); (S.ordenes[t.plan] = S.ordenes[t.plan] || []).push(d.id);
         if (t.id === 'ordinario') S.ctx.ord.push(d.id);
@@ -299,7 +299,8 @@ if (typeof document !== 'undefined') (function () {
   const fmtRef = (id, r) => `${abrev(id)} ${r.split(';').join('; ')}`;
 
   function resumenDia(d) {
-    return d.grupos.filter(g => g.libro && !g.opt).map(g => {
+    if (d.resumen) return d.resumen;
+    return d.grupos.filter(g => g.libro && !g.opt && g.libro !== 'cuento').map(g => {
       const rs = g.items.filter(i => i.r);
       if (!rs.length) return nombreLibro(g.libro);
       const a = Refs.inicio(rs[0].r), b = Refs.fin(rs[rs.length - 1].r);
@@ -331,7 +332,7 @@ if (typeof document !== 'undefined') (function () {
   function pintar(titulo, nodos, lit) {
     litActual = lit || litActual;
     document.title = titulo ? `${titulo} · Ad Fontes` : 'Planes de lectura de la Biblia del Movimiento de Renovación Cultural Ad Fontes';
-    main.replaceChildren(...nodos);
+    main.replaceChildren(...nodos.filter(Boolean));
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
     actualizarChrome();
@@ -408,9 +409,9 @@ if (typeof document !== 'undefined') (function () {
       tHoy ? h('p', { class: 'tiempo-actual' }, h('span', { class: 'punto' }), `Estamos en ${tHoy.nombre} · color litúrgico: ${COLOR[tHoy.id]}`) : null)];
     const acc = h('div', { class: 'acciones' });
     const hid = hoyDe(id);
-    if (hid) acc.append(h('a', { class: 'btn primario', href: id === 'iniciacion' ? `#/dia/${hid}` : '#/hoy' }, id === 'iniciacion' ? 'Seguir con el siguiente día' : 'Leer hoy', h('small', {}, resumenDia(S.dias[hid]))));
+    if (hid) acc.append(h('a', { class: 'btn primario', href: id === 'iniciacion' || id === 'ninos' ? `#/dia/${hid}` : '#/hoy' }, id === 'iniciacion' || id === 'ninos' ? (id === 'ninos' ? 'Seguir con el siguiente relato' : 'Seguir con el siguiente día') : 'Leer hoy', h('small', {}, resumenDia(S.dias[hid]))));
     if (P.ultimo && S.dias[P.ultimo] && S.dias[P.ultimo].plan === id) acc.append(h('a', { class: 'btn', href: `#/dia/${P.ultimo}` }, 'Continuar donde lo dejé', h('small', {}, tituloDia(S.dias[P.ultimo]))));
-    nodos.push(acc, h('h2', { class: 'sub' }, id === 'oficio' ? 'Tiempos litúrgicos' : id === 'cronologico' ? 'Meses' : 'Alianzas'), listaTiempos(id));
+    nodos.push(acc, h('h2', { class: 'sub' }, id === 'oficio' ? 'Tiempos litúrgicos' : id === 'cronologico' ? 'Meses' : id === 'ninos' ? 'Testamentos' : 'Alianzas'), listaTiempos(id));
     pintar(p.nombre, nodos, tHoy ? tHoy.id : 'ordinario');
   }
 
@@ -494,9 +495,9 @@ if (typeof document !== 'undefined') (function () {
     const ant = vecino(id, -1), sig = vecino(id, 1);
     const cabecera = h('header', { class: 'cab-dia' },
       migas([...raiz(d.plan), [d.tiempo.nombre, `#/tiempo/${d.tiempo.id}`], [d.semana.nombre, `#/semana/${d.tiempo.id}/${d.semana.n}`]]),
-      h('p', { class: 'fecha' }, f != null ? cap1(fmtLargo.format(Calendario.aFecha(f))) : cap1(etiquetaDia(d))),
-      h('h1', { class: 'titulo' }, resumenDia(d) || cap1(etiquetaDia(d))),
-      h('p', { class: 'sup' }, d.plan === 'oficio' ? `${d.semana.nombre}${f != null ? ' · ' + cap1(etiquetaDia(d)) : ''}` : `${d.tiempo.nombre} · ${d.semana.nombre}`));
+      h('p', { class: 'fecha' }, d.plan === 'ninos' ? d.dia : f != null ? cap1(fmtLargo.format(Calendario.aFecha(f))) : cap1(etiquetaDia(d))),
+      h('h1', { class: 'titulo' }, d.plan === 'ninos' ? etiquetaDia(d) : resumenDia(d) || cap1(etiquetaDia(d))),
+      h('p', { class: 'sup' }, d.plan === 'oficio' ? `${d.semana.nombre}${f != null ? ' · ' + cap1(etiquetaDia(d)) : ''}` : `${d.tiempo.nombre} · ${d.semana.nombre}${d.plan === 'ninos' && d.resumen ? ' · ' + d.resumen : ''}`));
     const cuerpo = h('div', { class: 'cuerpo' });
     const marca = h('div', { class: 'pie-dia' });
     const salmo = f != null && d.plan === 'oficio' && S.libros.sal ? salmoDelDia(f) : null;
@@ -543,17 +544,17 @@ if (typeof document !== 'undefined') (function () {
     if (g.libro) {
       const marcado = (P.grupos[d.id] || []).includes(gi);
       sec.append(h('div', { class: 'libro-cab' },
-        h('h2', {}, g.opt ? `Oración bíblica · ${nombreLibro(g.libro)}` : nombreLibro(g.libro)),
+        h('h2', {}, g.opt ? `Oración bíblica · ${nombreLibro(g.libro)}` : g.libro === 'cuento' ? 'Relato' : nombreLibro(g.libro)),
         contable(d) ? h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: marcado, onchange: e => { marcarGrupo(d.id, gi, e.target.checked); actualizarChrome(); refrescarBoton(d.id); } }),
           h('span', {}, 'Leído')) : null));
     }
     const cont = h('div', { class: 'texto-cont' });
     sec.append(cont);
-    const cargar = P.solo || !g.libro ? Promise.resolve(null) : textoLibro(g.libro);
+    const cargar = P.solo || !g.libro || g.libro === 'cuento' ? Promise.resolve(null) : textoLibro(g.libro);
     cargar.then(caps => {
       for (const it of g.items) cont.append(itemNodo(g, it, caps));
-      if (g.libro && !P.solo && !caps) cont.append(sinTexto(g.libro));
+      if (g.libro && g.libro !== 'cuento' && !P.solo && !caps) cont.append(sinTexto(g.libro));
     });
     return sec;
   }
@@ -573,6 +574,8 @@ if (typeof document !== 'undefined') (function () {
 
   function itemNodo(g, it, caps) {
     if (it.sec) return h('p', { class: 'sec' }, it.sec);
+    if (it.p) return h('p', { class: 'cuento' }, it.p);
+    if (it.falta) return h('aside', { class: 'falta' }, h('strong', {}, 'Falta agregar: '), it.falta);
     if (it.nota) return h('p', { class: it.nota === 'Comentario' ? 'comentario' : 'nota' }, it.nota);
     const cab = h('header', { class: 'pericopa-cab' }, h('span', { class: 'ref' }, fmtRef(g.libro, it.r)), it.t && it.t !== 'Título' ? h('h3', {}, it.t) : null);
     const art = h('article', { class: 'pericopa' }, cab);

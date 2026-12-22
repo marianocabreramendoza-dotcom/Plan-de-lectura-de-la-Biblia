@@ -156,3 +156,8 @@ code { font-size: .85em; background: var(--bg2); padding: 0 .25em; border-radius
 .sub-plan { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 .lista.planes li.proximamente { opacity: .62; border-style: dashed; border-top-style: solid; }
 .insignia { justify-self: start; font-size: .8rem; padding: .1rem .6rem; border: 1px solid var(--linea); border-radius: 999px; color: var(--mute); margin-top: .3rem; }
+
+/* ---- Biblia para niños ---- */
+.cuento { font-size: 1.12em; line-height: 1.8; margin: 0 0 1.1rem; }
+.falta { margin: 1rem 0; padding: .7rem 1rem; border: 1px dashed var(--acento); border-radius: .5rem; background: var(--bg2); color: var(--fg); }
+.falta strong { color: var(--acento); }

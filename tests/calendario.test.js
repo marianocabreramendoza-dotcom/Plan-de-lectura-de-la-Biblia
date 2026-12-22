@@ -106,5 +106,7 @@ for (const [archivo, cuantos] of [['plan-iniciacion.json', 360], ['plan-cronolog
   assert.strictEqual(nd, cuantos, `${archivo}: días`);
 }
 assert.deepStrictEqual(sinTexto, [], 'pasajes sin texto en los planes 3 y 4');
+{ const nn = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'plan-ninos.json')));
+  for (const t of nn.tiempos) for (const w of t.semanas) for (const d of w.dias) { assert.ok(!ids.has(d.id), `id repetido: ${d.id}`); ids.add(d.id); } }
 assert.ok(ids.has('cro-0101') && ids.has('cro-1231') && ids.has('ini-001') && ids.has('ini-356'));
 console.log(`OK — calendario (2024–2060) y ${n} referencias del plan.`);
