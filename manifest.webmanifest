@@ -1,0 +1,37 @@
+{
+ "name": "Planes de lectura de la Biblia · Ad Fontes",
+ "short_name": "Biblia Ad Fontes",
+ "lang": "es",
+ "description": "Cinco planes de lectura de la Biblia del Movimiento de Renovación Cultural Ad Fontes.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f7f4ec",
+ "theme_color": "#f7f4ec",
+ "orientation": "portrait-primary",
+ "categories": [
+  "books",
+  "education",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

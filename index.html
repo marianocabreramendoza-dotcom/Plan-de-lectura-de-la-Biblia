@@ -7,7 +7,15 @@
   <meta name="description" content="Cinco planes de lectura de la Biblia en un año del Movimiento de Renovación Cultural Ad Fontes.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=4">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Biblia Ad Fontes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="styles.css?v=15">
   <script>
     /* Aplica el tema guardado antes de pintar para evitar el parpadeo */
     try { var p = JSON.parse(localStorage.getItem('bpa:v1') || '{}'); if (p.tema) document.documentElement.dataset.tema = p.tema; } catch (e) {}
@@ -54,6 +62,9 @@
         <label class="btn" for="archivo-importar">Importar</label>
         <input id="archivo-importar" type="file" accept="application/json" hidden>
       </div>
+      <button id="btn-instalar" class="enlace" type="button" hidden>Instalar como app</button>
+      <button id="btn-offline" class="enlace" type="button">Guardar todo para leer sin conexión</button>
+      <p id="estado-offline" class="peq" role="status"></p>
       <button id="btn-borrar" class="enlace peligro" type="button">Borrar progreso</button>
       <p id="estado-import" class="peq" role="status"></p>
       <p class="peq">El progreso se guarda solo en este navegador. Exporta una copia si cambias de dispositivo.</p>
@@ -70,6 +81,6 @@
        Texto bíblico: <a href="https://www.vatican.va/archive/ESL0506/_INDEX.HTM" target="_blank" rel="noopener">El libro del Pueblo de Dios, Vatican.va</a>.</p>
   </footer>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

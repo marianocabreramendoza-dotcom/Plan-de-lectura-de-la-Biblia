@@ -653,6 +653,24 @@ if (typeof document !== 'undefined') (function () {
       } catch (err) { $('#estado-import').textContent = 'Archivo no válido.'; }
       e.target.value = '';
     });
+    /* ---- app instalable y lectura sin conexión ---- */
+    let instalador = null;
+    window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); instalador = ev; $('#btn-instalar').hidden = false; });
+    $('#btn-instalar').addEventListener('click', async () => { if (!instalador) return; instalador.prompt(); await instalador.userChoice; instalador = null; $('#btn-instalar').hidden = true; });
+    window.addEventListener('appinstalled', () => { $('#btn-instalar').hidden = true; });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('message', ev => {
+        const m = ev.data || {}, e = $('#estado-offline');
+        if (m.tipo === 'progreso') e.textContent = `Guardando… ${m.hechos}/${m.total} libros`;
+        if (m.tipo === 'listo') { e.textContent = 'Listo: ya puedes leer sin conexión.'; $('#btn-offline').disabled = false; }
+      });
+      $('#btn-offline').addEventListener('click', async () => {
+        const reg = await navigator.serviceWorker.ready;
+        $('#btn-offline').disabled = true; $('#estado-offline').textContent = 'Guardando…';
+        reg.active.postMessage({ tipo: 'cachear-todo' });
+      });
+    } else $('#btn-offline').hidden = true;
     $('#btn-borrar').addEventListener('click', () => {
       if (confirm('¿Borrar todo el progreso guardado en este navegador?')) { P.hechos = {}; P.grupos = {}; P.ultimo = null; guardar(); ruta(); }
     });

@@ -34,3 +34,6 @@ Versículos partidos entre dos lecturas se muestran completos con una marca punt
 
 ## Varios planes
 `data/planes.json` define los planes. `app.js` carga el plan litúrgico (`data/plan/*.json`, descrito arriba) y los planes `data/plan-*.json` (misma estructura tiempos → semanas → días → items). Cada tiempo recibe `t.plan`, cada día `d.plan`; `S.ordenes[plan]` da el orden de lectura de cada plan (flechas, progreso global y menú son por plan). Rutas nuevas: `#/plan/<id>`; `#/hoy` y `#/fecha/…` usan el último plan visitado (`P.plan`). Un grupo `{libro, opt:true}` es opcional: no cuenta para marcar el día. Ver `docs/planes.md`.
+
+## App instalable (PWA)
+`manifest.webmanifest` + `sw.js` + iconos en `assets/` (192, 512, maskable, apple-touch). El service worker precachea la app y los planes; los textos bíblicos se guardan al leerlos o con el botón «Guardar todo para leer sin conexión» del menú. Los archivos de la app van «red primero» (las novedades llegan solas); los datos «copia primero». Al cambiar la estructura de archivos de la app, subir `VERSION` en `sw.js`. Android/Chrome: menú ⋮ → «Instalar app» (o el botón del menú de la página). iPhone/iPad: Safari → Compartir → «Añadir a pantalla de inicio».
